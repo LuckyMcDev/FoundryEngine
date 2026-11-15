@@ -8,6 +8,7 @@ import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.editor.client.panel.tool.CataloguePanel;
 import de.luckymcdev.foundryengine.editor.client.popup.test.TestPopUp;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
+import de.luckymcdev.foundryengine.imgui.client.icon.ImIcon;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.md.client.MdScreen;
 import de.luckymcdev.foundryengine.ui.client.ExampleScreen;
@@ -97,6 +98,17 @@ public class TestPanel extends Panel {
 		g.component(Component.literal("This is a Component being rendered. BOLD!").withStyle(Style.EMPTY.withBold(true)));
 		g.component(Component.literal("This is a Component being rendered. ITALIC!").withStyle(Style.EMPTY.withItalic(true)));
 		g.component(Component.literal("This is a Component being rendered. BOLD ITALIC!").withStyle(Style.EMPTY.withBold(true).withItalic(true)));
-		g.component(Component.translatable("key.category.jei.hover.config.button"));
+		g.component(Component.translatable("accessibility.onboarding.accessibility.button"));
+
+		if (ImGui.collapsingHeader("IconsDebug")) {
+			int columns = 5;
+			if (ImGui.beginTable("##icons", columns)) {
+				for (ImIcon icon : ImIcons.values()) {
+					ImGui.tableNextColumn();
+					ImGui.text(icon + "  " + icon.iconName());
+				}
+				ImGui.endTable();
+			}
+		}
 	}
 }
