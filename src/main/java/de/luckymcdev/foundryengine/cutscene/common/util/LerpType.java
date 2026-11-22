@@ -1,30 +1,30 @@
 package de.luckymcdev.foundryengine.cutscene.common.util;
 
-import de.luckymcdev.foundryengine.easing.common.Easing;
+import net.minecraft.util.EasingType;
 import net.minecraft.util.Mth;
 
 public enum LerpType implements LerpOperation<Float> {
-	LINEAR(Easing.LINEAR),
+	LINEAR(EasingType.LINEAR),
 
-	SINE_IN(Easing.SINE_IN),
-	SINE_OUT(Easing.SINE_OUT),
-	SINE_IN_OUT(Easing.SINE_IN_OUT),
+	SINE_IN(EasingType.IN_SINE),
+	SINE_OUT(EasingType.OUT_SINE),
+	SINE_IN_OUT(EasingType.IN_OUT_SINE),
 
-	CUBIC_IN(Easing.CUBIC_IN),
-	CUBIC_OUT(Easing.CUBIC_OUT),
-	CUBIC_IN_OUT(Easing.CUBIC_IN_OUT),
+	CUBIC_IN(EasingType.IN_CUBIC),
+	CUBIC_OUT(EasingType.OUT_CUBIC),
+	CUBIC_IN_OUT(EasingType.IN_OUT_CUBIC),
 
-	QUINT_IN(Easing.QUINTIC_IN),
-	QUINT_OUT(Easing.QUINTIC_OUT),
-	QUINT_IN_OUT(Easing.QUINTIC_IN_OUT),
+	QUINT_IN(EasingType.IN_QUINT),
+	QUINT_OUT(EasingType.OUT_QUINT),
+	QUINT_IN_OUT(EasingType.IN_OUT_QUINT),
 
-	BOUNCE_OUT(Easing.BOUNCE_OUT),
-	BOUNCE_IN(Easing.BOUNCE_IN),
-	BOUNCE_IN_OUT(Easing.BOUNCE_IN_OUT);
+	BOUNCE_OUT(EasingType.OUT_BOUNCE),
+	BOUNCE_IN(EasingType.IN_BOUNCE),
+	BOUNCE_IN_OUT(EasingType.IN_OUT_BOUNCE);
 
-	private final Easing easing;
+	private final EasingType easing;
 
-	LerpType(Easing easing) {
+	LerpType(EasingType easing) {
 		this.easing = easing;
 	}
 
@@ -36,7 +36,7 @@ public enum LerpType implements LerpOperation<Float> {
 			if (lerpType.name().equalsIgnoreCase(name)) {
 				return lerpType;
 			}
-			if (lerpType.easing.name.equalsIgnoreCase(name)) {
+			if (lerpType.easing.toString().equalsIgnoreCase(name)) {
 				return lerpType;
 			}
 		}
@@ -49,6 +49,6 @@ public enum LerpType implements LerpOperation<Float> {
 			return 0.0f;
 		}
 		float clamped = Mth.clamp(t, 0.0f, 1.0f);
-		return easing.ease(clamped, 0.0f, 1.0f, 1.0f);
+		return easing.apply(clamped);
 	}
 }

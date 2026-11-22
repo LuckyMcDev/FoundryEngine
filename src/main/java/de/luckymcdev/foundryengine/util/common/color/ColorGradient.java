@@ -1,6 +1,6 @@
 package de.luckymcdev.foundryengine.util.common.color;
 
-import de.luckymcdev.foundryengine.easing.common.Easing;
+import net.minecraft.util.EasingType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +8,7 @@ import java.util.List;
 public class ColorGradient {
 	private final List<GradientStep> steps = new ArrayList<>();
 
-	public ColorGradient addStep(Color color, float pos, Easing easing) {
+	public ColorGradient addStep(Color color, float pos, EasingType easing) {
 		steps.add(new GradientStep(color, pos, easing));
 		steps.sort((a, b) -> Float.compare(a.pos, b.pos));
 		return this;
@@ -31,13 +31,13 @@ public class ColorGradient {
 
 			if (progress >= start.pos && progress <= end.pos) {
 				float localProgress = (progress - start.pos) / (end.pos - start.pos);
-				float eased = end.easing.ease(localProgress, 0, 1, 1);
+				float eased = end.easing.apply(localProgress);
 				return start.color.lerp(eased, end.color);
 			}
 		}
 		return steps.get(steps.size() - 1).color;
 	}
 
-	public record GradientStep(Color color, float pos, Easing easing) {
+	public record GradientStep(Color color, float pos, EasingType easing) {
 	}
 }

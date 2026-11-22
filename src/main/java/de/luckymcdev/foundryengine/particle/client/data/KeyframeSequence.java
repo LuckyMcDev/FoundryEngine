@@ -1,6 +1,6 @@
 package de.luckymcdev.foundryengine.particle.client.data;
 
-import de.luckymcdev.foundryengine.easing.common.Easing;
+import net.minecraft.util.EasingType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -10,7 +10,7 @@ import java.util.List;
 public class KeyframeSequence<T> {
 	private final List<Keyframe<T>> keyframes = new ArrayList<>();
 
-	public KeyframeSequence<T> add(T value, float timepoint, Easing easing) {
+	public KeyframeSequence<T> add(T value, float timepoint, EasingType easing) {
 		keyframes.add(new Keyframe<>(value, timepoint, easing));
 		keyframes.sort(Comparator.comparingDouble(k -> k.timepoint));
 		return this;
@@ -22,11 +22,11 @@ public class KeyframeSequence<T> {
 		}
 
 		if (progress <= keyframes.getFirst().timepoint) {
-			return new InterpolationContext<>(keyframes.getFirst().value, keyframes.getFirst().value, 0.0f, Easing.LINEAR);
+			return new InterpolationContext<>(keyframes.getFirst().value, keyframes.getFirst().value, 0.0f, EasingType.LINEAR);
 		}
 
 		if (progress >= keyframes.getLast().timepoint) {
-			return new InterpolationContext<>(keyframes.getLast().value, keyframes.getLast().value, 1.0f, Easing.LINEAR);
+			return new InterpolationContext<>(keyframes.getLast().value, keyframes.getLast().value, 1.0f, EasingType.LINEAR);
 		}
 
 		for (int i = 0; i < keyframes.size() - 1; i++) {
@@ -45,12 +45,12 @@ public class KeyframeSequence<T> {
 		return keyframes.isEmpty() ? null : keyframes.getFirst().value();
 	}
 
-	public record Keyframe<T>(T value, float timepoint, Easing easing) {
+	public record Keyframe<T>(T value, float timepoint, EasingType easing) {
 	}
 
-	public record InterpolationContext<T>(T start, T end, float localProgress, Easing easing) {
+	public record InterpolationContext<T>(T start, T end, float localProgress, EasingType easing) {
 		public float eased() {
-			return easing.ease(localProgress, 0, 1, 1);
+			return easing.apply(localProgress);
 		}
 	}
 }

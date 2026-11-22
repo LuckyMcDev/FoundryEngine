@@ -1,7 +1,6 @@
 package de.luckymcdev.foundryengine.builder.common.particle;
 
 import de.luckymcdev.foundryengine.builder.common.AbstractBuilder;
-import de.luckymcdev.foundryengine.easing.common.Easing;
 import de.luckymcdev.foundryengine.particle.client.ParticleLayer;
 import de.luckymcdev.foundryengine.particle.client.data.GenericParticleData;
 import de.luckymcdev.foundryengine.particle.client.data.KeyframeSequence;
@@ -14,6 +13,7 @@ import de.luckymcdev.foundryengine.util.common.color.Color;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.EasingType;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.joml.Vector3d;
 
@@ -66,14 +66,14 @@ public class ParticleBuilder extends AbstractBuilder<ParticleType<?>> {
 	}
 
 	public ParticleBuilder color(Color color) {
-		this.colorData = new ParticleColorData(new KeyframeSequence<Color>().add(color, 0, Easing.LINEAR));
+		this.colorData = new ParticleColorData(new KeyframeSequence<Color>().add(color, 0, EasingType.LINEAR));
 		return this;
 	}
 
-	public ParticleBuilder color(Color start, Color end, Easing easing) {
+	public ParticleBuilder color(Color start, Color end, EasingType EasingType) {
 		this.colorData = new ParticleColorData(new KeyframeSequence<Color>()
-			.add(start, 0, Easing.LINEAR)
-			.add(end, 1, easing));
+			.add(start, 0, net.minecraft.util.EasingType.LINEAR)
+			.add(end, 1, EasingType));
 		return this;
 	}
 
@@ -83,7 +83,7 @@ public class ParticleBuilder extends AbstractBuilder<ParticleType<?>> {
 	}
 
 	public ParticleBuilder scale(float scale) {
-		this.scaleData = new ParticleScaleData(new KeyframeSequence<Float>().add(scale, 0, Easing.LINEAR));
+		this.scaleData = new ParticleScaleData(new KeyframeSequence<Float>().add(scale, 0, EasingType.LINEAR));
 		return this;
 	}
 
@@ -93,7 +93,7 @@ public class ParticleBuilder extends AbstractBuilder<ParticleType<?>> {
 	}
 
 	public ParticleBuilder velocity(Vector3d vel) {
-		this.velocityData = new ParticleVelocityData(new KeyframeSequence<Vector3d>().add(vel, 0, Easing.LINEAR));
+		this.velocityData = new ParticleVelocityData(new KeyframeSequence<Vector3d>().add(vel, 0, EasingType.LINEAR));
 		return this;
 	}
 
@@ -103,7 +103,7 @@ public class ParticleBuilder extends AbstractBuilder<ParticleType<?>> {
 	}
 
 	public ParticleBuilder position(Vector3d pos) {
-		this.positionData = new ParticlePositionData(new KeyframeSequence<Vector3d>().add(pos, 0, Easing.LINEAR));
+		this.positionData = new ParticlePositionData(new KeyframeSequence<Vector3d>().add(pos, 0, EasingType.LINEAR));
 		return this;
 	}
 
@@ -113,14 +113,14 @@ public class ParticleBuilder extends AbstractBuilder<ParticleType<?>> {
 	}
 
 	public ParticleBuilder rotation(float radians) {
-		this.rotationData = new ParticleRotationData(new KeyframeSequence<Float>().add(radians, 0, Easing.LINEAR));
+		this.rotationData = new ParticleRotationData(new KeyframeSequence<Float>().add(radians, 0, EasingType.LINEAR));
 		return this;
 	}
 
-	public ParticleBuilder rotation(float start, float end, Easing easing) {
+	public ParticleBuilder rotation(float start, float end, EasingType EasingType) {
 		this.rotationData = new ParticleRotationData(new KeyframeSequence<Float>()
-			.add(start, 0, Easing.LINEAR)
-			.add(end, 1, easing));
+			.add(start, 0, net.minecraft.util.EasingType.LINEAR)
+			.add(end, 1, EasingType));
 		return this;
 	}
 
