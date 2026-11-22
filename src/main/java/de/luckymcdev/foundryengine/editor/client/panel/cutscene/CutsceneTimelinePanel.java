@@ -502,7 +502,7 @@ public class CutsceneTimelinePanel extends EditorPanel {
 				var att = attachments.get(idx);
 				if (att instanceof EffectAttachment eff) {
 					int len = Math.max(1, c.getDefaultLength());
-					var manager = Client.getPostEffectManagerOrNull();
+					var manager = Client.getPostEffectManager();
 					if (manager == null) {
 						return;
 					}

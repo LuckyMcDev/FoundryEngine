@@ -8,6 +8,7 @@ import de.luckymcdev.foundryengine.editor.client.panel.tool.WaypointPanel;
 import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.network.common.packet.editor.WaypointPacket;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import de.luckymcdev.foundryengine.waypoint.client.ClientWaypointManager;
 import de.luckymcdev.foundryengine.waypoint.common.WaypointManager;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 @Mod(WaypointMod.MODID)
 public final class WaypointMod implements EngineModPart {
 	public static final String MODID = "foundryengine_waypoint";
-	private static final ModuleConfig MODULE = new ModuleConfig("Waypoint");
+	private static final ModuleConfig MODULE = new ModuleConfig(EngineModule.WAYPOINT);
 
 	public WaypointMod(IEventBus modBus, ModContainer modContainer) {
 		if (!MODULE.registerAndCheck(modContainer)) {

@@ -4,6 +4,7 @@ import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -15,7 +16,7 @@ import java.util.concurrent.CompletableFuture;
 @Mod(PostProcessingMod.MODID)
 public class PostProcessingMod implements EngineModPart {
 	public static final String MODID = "foundryengine_postprocessing";
-	private static final ModuleConfig MODULE = new ModuleConfig("Post Processing");
+	private static final ModuleConfig MODULE = new ModuleConfig(EngineModule.POST_PROCESSING);
 
 	public PostProcessingMod(IEventBus modBus, ModContainer modContainer) {
 		if (!MODULE.registerAndCheck(modContainer)) {

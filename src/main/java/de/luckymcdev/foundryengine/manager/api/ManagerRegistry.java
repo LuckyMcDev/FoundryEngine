@@ -1,6 +1,7 @@
 package de.luckymcdev.foundryengine.manager.api;
 
 import com.mojang.logging.LogUtils;
+import de.luckymcdev.foundryengine.exception.common.ModuleDisabledException;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -63,16 +64,42 @@ public final class ManagerRegistry {
 		return m;
 	}
 
+	/**
+	 * Like {@link #require(String, Class)} but distinguishes a disabled module
+	 * ({@link ModuleDisabledException}) from a manager that is not registered yet.
+	 */
 	public <T extends EngineManager> T require(ManagerKey key, Class<T> type) {
-		return require(key.id(), type);
+		T m = get(key, type);
+		if (m != null) {
+			return m;
+		}
+		if (!key.module().isEnabled()) {
+			throw new ModuleDisabledException(key.module(),
+				"manager '" + key.id() + "' (" + type.getSimpleName() + ") is unavailable");
+		}
+		throw new IllegalStateException("Module " + key.module().displayName()
+			+ " is enabled but manager '" + key.id() + "' of type " + type.getName()
+			+ " is not registered (yet). Check load order.");
 	}
 
 	/**
-	 * Returns a manager when it is registered, otherwise logs the missing
-	 * optional dependency and returns {@code null}.
+	 * Returns a manager when it is registered, otherwise returns {@code null}.
+	 * A disabled module is an expected configuration and only logged at debug level;
+	 * an enabled module with a missing manager is logged as an error.
 	 */
 	public <T extends EngineManager> @Nullable T requireOrNull(ManagerKey key, Class<T> type) {
-		return requireOrNull(key.id(), type);
+		T manager = get(key, type);
+		if (manager != null) {
+			return manager;
+		}
+		if (!key.module().isEnabled()) {
+			LOGGER.debug("Skipping operation because module {} is disabled (manager '{}')",
+				key.module().displayName(), key.id());
+		} else {
+			LOGGER.error("Module {} is enabled but manager '{}' of type {} is not registered",
+				key.module().displayName(), key.id(), type.getName());
+		}
+		return null;
 	}
 
 	public <T extends EngineManager> @Nullable T requireOrNull(String key, Class<T> type) {

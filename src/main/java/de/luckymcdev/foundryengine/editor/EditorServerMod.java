@@ -5,6 +5,7 @@ import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.network.common.packet.editor.GiveItemPacket;
 import de.luckymcdev.foundryengine.network.common.packet.explorer.ClientBoundExplorerPacket;
 import de.luckymcdev.foundryengine.network.common.packet.explorer.ServerBoundExplorerPacket;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -13,10 +14,8 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 @Mod(value = "foundryengine_editor", dist = Dist.DEDICATED_SERVER)
 public final class EditorServerMod {
-	private static final ModuleConfig MODULE = new ModuleConfig("Editor");
-
 	public EditorServerMod(IEventBus modBus, ModContainer modContainer) {
-		if (!MODULE.registerAndCheck(modContainer)) {
+		if (!EditorMod.MODULE.registerAndCheck(modContainer)) {
 			return;
 		}
 		modBus.addListener(this::onCommonSetup);

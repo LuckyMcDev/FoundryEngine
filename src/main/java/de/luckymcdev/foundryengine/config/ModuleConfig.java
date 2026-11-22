@@ -1,5 +1,6 @@
 package de.luckymcdev.foundryengine.config;
 
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -15,10 +16,13 @@ public final class ModuleConfig {
 	public final ModConfigSpec SPEC;
 	public final ModConfigSpec.BooleanValue ENABLED;
 
-	public ModuleConfig(String moduleName) {
+	private final EngineModule module;
+
+	public ModuleConfig(EngineModule module) {
+		this.module = module;
 		var builder = new ModConfigSpec.Builder();
 		ENABLED = builder
-			.comment("Whether the " + moduleName + " module is enabled.")
+			.comment("Whether the " + module.displayName() + " module is enabled.")
 			.translation("foundryengine.configuration.enabled")
 			.define("enabled", true);
 		SPEC = builder.build();
@@ -33,6 +37,8 @@ public final class ModuleConfig {
 		if (FMLEnvironment.getDist().isClient()) {
 			container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 		}
-		return ENABLED.get();
+		boolean enabled = ENABLED.get();
+		module.setEnabled(enabled);
+		return enabled;
 	}
 }

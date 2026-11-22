@@ -105,10 +105,10 @@ public final class Client {
 	}
 
 	/**
-	 * Returns the ImGui manager.
+	 * Returns the ImGui manager, or null if unavailable.
 	 */
-	public static ImGuiManager getImGuiManager() {
-		return MANAGERS.require(ManagerKey.IMGUI, ImGuiManager.class);
+	public static @Nullable ImGuiManager getImGuiManager() {
+		return MANAGERS.requireOrNull(ManagerKey.IMGUI, ImGuiManager.class);
 	}
 
 	/**
@@ -126,31 +126,31 @@ public final class Client {
 	}
 
 	/**
-	 * Returns the editor manager.
+	 * Returns the editor manager, or null if unavailable.
 	 */
-	public static EditorManager getEditorManager() {
-		return MANAGERS.require(ManagerKey.EDITOR, EditorManager.class);
+	public static @Nullable EditorManager getEditorManager() {
+		return MANAGERS.requireOrNull(ManagerKey.EDITOR, EditorManager.class);
 	}
 
 	/**
-	 * Returns the particle manager.
+	 * Returns the particle manager, or null if unavailable.
 	 */
-	public static ParticleManager getParticleManager() {
-		return MANAGERS.require(ManagerKey.PARTICLE, ParticleManager.class);
+	public static @Nullable ParticleManager getParticleManager() {
+		return MANAGERS.requireOrNull(ManagerKey.PARTICLE, ParticleManager.class);
 	}
 
 	/**
-	 * Returns the mesh renderer.
+	 * Returns the mesh renderer, or null if unavailable.
 	 */
-	public static MeshRenderer getMeshRenderer() {
-		return MANAGERS.require(ManagerKey.MESH, MeshRenderer.class);
+	public static @Nullable MeshRenderer getMeshRenderer() {
+		return MANAGERS.requireOrNull(ManagerKey.MESH, MeshRenderer.class);
 	}
 
 	/**
-	 * Returns the OBJ model manager.
+	 * Returns the OBJ model manager, or null if unavailable.
 	 */
-	public static ObjModelManager getObjModelManager() {
-		return MANAGERS.require(ManagerKey.OBJ_MODEL, ObjModelManager.class);
+	public static @Nullable ObjModelManager getObjModelManager() {
+		return MANAGERS.requireOrNull(ManagerKey.OBJ_MODEL, ObjModelManager.class);
 	}
 
 	/**
@@ -160,49 +160,35 @@ public final class Client {
 		return WORKSPACE_STATE;
 	}
 
-	public static ItemCommandManager getItemCommandManager() {
-		return MANAGERS.require(ManagerKey.ITEM_COMMAND, ItemCommandManager.class);
+	public static @Nullable ItemCommandManager getItemCommandManager() {
+		return MANAGERS.requireOrNull(ManagerKey.ITEM_COMMAND, ItemCommandManager.class);
 	}
 
 	/**
-	 * Returns the waypoint renderer.
+	 * Returns the waypoint renderer, or null if unavailable.
 	 */
-	public static ClientWaypointManager getWaypointRenderer() {
-		return MANAGERS.require(ManagerKey.CLIENT_WAYPOINT, ClientWaypointManager.class);
+	public static @Nullable ClientWaypointManager getWaypointRenderer() {
+		return MANAGERS.requireOrNull(ManagerKey.CLIENT_WAYPOINT, ClientWaypointManager.class);
 	}
 
 	/**
-	 * Returns the area renderer.
+	 * Returns the client area manager, or null if unavailable.
 	 */
-	public static ClientAreaManager getAreaManager() {
-		return MANAGERS.require(ManagerKey.CLIENT_AREA, ClientAreaManager.class);
-	}
-
-	/**
-	 * Returns the client area manager when Area is available.
-	 */
-	public static @Nullable ClientAreaManager getAreaManagerOrNull() {
+	public static @Nullable ClientAreaManager getAreaManager() {
 		return MANAGERS.requireOrNull(ManagerKey.CLIENT_AREA, ClientAreaManager.class);
 	}
 
 	/**
-	 * Returns the client cutscene manager.
+	 * Returns the client cutscene manager, or null if unavailable.
 	 */
-	public static ClientCutsceneManager getCutsceneManager() {
-		return MANAGERS.require(ManagerKey.CLIENT_CUTSCENE, ClientCutsceneManager.class);
+	public static @Nullable ClientCutsceneManager getCutsceneManager() {
+		return MANAGERS.requireOrNull(ManagerKey.CLIENT_CUTSCENE, ClientCutsceneManager.class);
 	}
 
 	/**
-	 * Returns the post-effect manager.
+	 * Returns the post-effect manager, or null if unavailable.
 	 */
-	public static PostEffectManager getPostEffectManager() {
-		return MANAGERS.require(ManagerKey.POST_EFFECT, PostEffectManager.class);
-	}
-
-	/**
-	 * Returns the post-effect manager when Post Processing is available.
-	 */
-	public static @Nullable PostEffectManager getPostEffectManagerOrNull() {
+	public static @Nullable PostEffectManager getPostEffectManager() {
 		return MANAGERS.requireOrNull(ManagerKey.POST_EFFECT, PostEffectManager.class);
 	}
 
@@ -221,10 +207,10 @@ public final class Client {
 	}
 
 	/**
-	 * Returns the client dialogue manager.
+	 * Returns the client dialogue manager, or null if unavailable.
 	 */
-	public static ClientDialogueManager getDialogueManager() {
-		return MANAGERS.require(ManagerKey.CLIENT_DIALOGUE, ClientDialogueManager.class);
+	public static @Nullable ClientDialogueManager getDialogueManager() {
+		return MANAGERS.requireOrNull(ManagerKey.CLIENT_DIALOGUE, ClientDialogueManager.class);
 	}
 
 	/**
@@ -235,17 +221,17 @@ public final class Client {
 	}
 
 	/**
-	 * Returns the hotkey manager.
+	 * Returns the hotkey manager, or null if unavailable.
 	 */
-	public static HotKeyManager getHotKeyManager() {
-		return MANAGERS.require(ManagerKey.HOTKEY, HotKeyManager.class);
+	public static @Nullable HotKeyManager getHotKeyManager() {
+		return MANAGERS.requireOrNull(ManagerKey.HOTKEY, HotKeyManager.class);
 	}
 
 	/**
-	 * Returns the tooltip manager.
+	 * Returns the tooltip manager, or null if unavailable.
 	 */
-	public static TooltipManager getTooltipManager() {
-		return MANAGERS.require(ManagerKey.TOOLTIP, TooltipManager.class);
+	public static @Nullable TooltipManager getTooltipManager() {
+		return MANAGERS.requireOrNull(ManagerKey.TOOLTIP, TooltipManager.class);
 	}
 
 	/**

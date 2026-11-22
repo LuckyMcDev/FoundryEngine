@@ -7,6 +7,7 @@ import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundSetTim
 import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundSpawnEntityPacket;
 import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundTeleportPacket;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import de.luckymcdev.foundryengine.world.common.level.util.TransientChunkGenerator;
 import de.luckymcdev.foundryengine.world.common.level.util.VoidChunkGenerator;
 import net.minecraft.core.registries.Registries;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @Mod(WorldMod.MODID)
 public class WorldMod implements EngineModPart {
 	public static final String MODID = "foundryengine_world";
-	private static final ModuleConfig MODULE = new ModuleConfig("World");
+	private static final ModuleConfig MODULE = new ModuleConfig(EngineModule.WORLD);
 
 	public WorldMod(IEventBus modBus, ModContainer modContainer) {
 		if (!MODULE.registerAndCheck(modContainer)) {

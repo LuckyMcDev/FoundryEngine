@@ -74,7 +74,7 @@ public class AreaTool {
 		if (!AreaMod.isEnabled()) {
 			return;
 		}
-		var manager = Client.getAreaManagerOrNull();
+		var manager = Client.getAreaManager();
 		if (manager != null) {
 			manager.selectedCornerArea = null;
 			manager.draggingMin = false;

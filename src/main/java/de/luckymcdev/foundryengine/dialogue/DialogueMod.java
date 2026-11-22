@@ -15,6 +15,7 @@ import de.luckymcdev.foundryengine.network.common.packet.dialogue.ClientboundDia
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.DialogueSavePacket;
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.ServerboundDialoguePacket;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -25,7 +26,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 @Mod(DialogueMod.MODID)
 public final class DialogueMod implements EngineModPart {
 	public static final String MODID = "foundryengine_dialogue";
-	private static final ModuleConfig MODULE = new ModuleConfig("Dialogue");
+	private static final ModuleConfig MODULE = new ModuleConfig(EngineModule.DIALOGUE);
 
 	public DialogueMod(IEventBus modBus, ModContainer modContainer) {
 		if (!MODULE.registerAndCheck(modContainer)) {

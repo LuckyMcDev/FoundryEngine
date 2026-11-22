@@ -17,6 +17,7 @@ import de.luckymcdev.foundryengine.network.common.packet.editor.LinearizeCutscen
 import de.luckymcdev.foundryengine.network.common.packet.sync.ScreenEffectPacket;
 import de.luckymcdev.foundryengine.post.PostProcessingMod;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @Mod(CutsceneMod.MODID)
 public final class CutsceneMod implements EngineModPart {
 	public static final String MODID = "foundryengine_cutscene";
-	private static final ModuleConfig MODULE = new ModuleConfig("Cutscene");
+	private static final ModuleConfig MODULE = new ModuleConfig(EngineModule.CUTSCENE);
 
 	public CutsceneMod(IEventBus modBus, ModContainer modContainer) {
 		if (!MODULE.registerAndCheck(modContainer)) {

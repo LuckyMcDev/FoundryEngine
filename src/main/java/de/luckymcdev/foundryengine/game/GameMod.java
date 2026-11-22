@@ -9,6 +9,7 @@ import de.luckymcdev.foundryengine.game.common.stage.table.StageTableManager;
 import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.mixin.MinecraftServerAccess;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.neoforged.bus.api.IEventBus;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 @Mod(GameMod.MODID)
 public final class GameMod implements EngineModPart {
 	public static final String MODID = "foundryengine_game";
-	private static final ModuleConfig MODULE = new ModuleConfig("Game");
+	private static final ModuleConfig MODULE = new ModuleConfig(EngineModule.GAME);
 
 	public GameMod(IEventBus modBus, ModContainer modContainer) {
 		if (!MODULE.registerAndCheck(modContainer)) {

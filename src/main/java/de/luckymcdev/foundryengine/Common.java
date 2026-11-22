@@ -21,6 +21,7 @@ import de.luckymcdev.foundryengine.script.common.ScriptManager;
 import de.luckymcdev.foundryengine.script.common.definition.ScriptEnv;
 import de.luckymcdev.foundryengine.service.common.EngineServiceManager;
 import de.luckymcdev.foundryengine.util.common.CompatibilityMode;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import de.luckymcdev.foundryengine.util.common.FirstRun;
 import de.luckymcdev.foundryengine.waypoint.common.WaypointManager;
 import net.minecraft.resources.Identifier;
@@ -81,58 +82,60 @@ public final class Common {
 		return Identifier.fromNamespaceAndPath(namespace, path);
 	}
 
-	// Foundational getters stay direct
-	public static ScriptManager getScriptManager() {
-		return MANAGERS.require(ManagerKey.SCRIPT, ScriptManager.class);
+	public static @Nullable ScriptManager getScriptManager() {
+		return MANAGERS.requireOrNull(ManagerKey.SCRIPT, ScriptManager.class);
 	}
 
-	public static BundleManager getBundleManager() {
-		return MANAGERS.require(ManagerKey.BUNDLE, BundleManager.class);
+	public static @Nullable BundleManager getBundleManager() {
+		return MANAGERS.requireOrNull(ManagerKey.BUNDLE, BundleManager.class);
 	}
 
-	public static NetworkManager getNetworkManager() {
-		return MANAGERS.require(ManagerKey.NETWORK, NetworkManager.class);
+	public static @Nullable NetworkManager getNetworkManager() {
+		return MANAGERS.requireOrNull(ManagerKey.NETWORK, NetworkManager.class);
 	}
 
-	public static SavedDataManager getSavedDataManager() {
-		return MANAGERS.require(ManagerKey.SAVED_DATA, SavedDataManager.class);
+	public static @Nullable SavedDataManager getSavedDataManager() {
+		return MANAGERS.requireOrNull(ManagerKey.SAVED_DATA, SavedDataManager.class);
 	}
 
-	public static EngineServiceManager getEngineServiceManager() {
-		return MANAGERS.require(ManagerKey.ENGINE_SERVICE, EngineServiceManager.class);
+	public static @Nullable EngineServiceManager getEngineServiceManager() {
+		return MANAGERS.requireOrNull(ManagerKey.ENGINE_SERVICE, EngineServiceManager.class);
 	}
 
-	// Feature managers — delegate to the registry.
-	public static GameStageHandler getGameStageHandler() {
-		return MANAGERS.require(ManagerKey.GAME_STAGE, GameStageHandler.class);
+	public static @Nullable GameStageHandler getGameStageHandler() {
+		return MANAGERS.requireOrNull(ManagerKey.GAME_STAGE, GameStageHandler.class);
 	}
 
-	public static StageTableManager getStageTableManager() {
-		return MANAGERS.require(ManagerKey.STAGE_TABLE, StageTableManager.class);
+	public static @Nullable StageTableManager getStageTableManager() {
+		return MANAGERS.requireOrNull(ManagerKey.STAGE_TABLE, StageTableManager.class);
 	}
 
-	public static AreaManager getAreaManager() {
-		return MANAGERS.require(ManagerKey.AREA, AreaManager.class);
+	public static @Nullable AreaManager getAreaManager() {
+		return MANAGERS.requireOrNull(ManagerKey.AREA, AreaManager.class);
 	}
 
-	public static CutsceneManager getCutsceneManager() {
-		return MANAGERS.require(ManagerKey.CUTSCENE, CutsceneManager.class);
+	public static @Nullable CutsceneManager getCutsceneManager() {
+		return MANAGERS.requireOrNull(ManagerKey.CUTSCENE, CutsceneManager.class);
 	}
 
-	public static CutsceneSessionManager getCutsceneSessionManager() {
-		return MANAGERS.require(ManagerKey.CUTSCENE_SESSION, CutsceneSessionManager.class);
+	public static @Nullable CutsceneSessionManager getCutsceneSessionManager() {
+		return MANAGERS.requireOrNull(ManagerKey.CUTSCENE_SESSION, CutsceneSessionManager.class);
 	}
 
-	public static WaypointManager getWaypointManager() {
-		return MANAGERS.require(ManagerKey.WAYPOINT, WaypointManager.class);
+	public static @Nullable WaypointManager getWaypointManager() {
+		return MANAGERS.requireOrNull(ManagerKey.WAYPOINT, WaypointManager.class);
 	}
 
-	public static DialogueManager getDialogueManager() {
-		return MANAGERS.require(ManagerKey.DIALOGUE, DialogueManager.class);
+	public static @Nullable DialogueManager getDialogueManager() {
+		return MANAGERS.requireOrNull(ManagerKey.DIALOGUE, DialogueManager.class);
 	}
 
-	public static GameManager getGameManager() {
-		return MANAGERS.require(ManagerKey.GAME, GameManager.class);
+	public static @Nullable GameManager getGameManager() {
+		return MANAGERS.requireOrNull(ManagerKey.GAME, GameManager.class);
+	}
+
+	public static boolean isModuleEnabled(EngineModule module) {
+		return module.isEnabled();
 	}
 
 	@Nullable

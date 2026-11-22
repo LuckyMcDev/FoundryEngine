@@ -35,6 +35,7 @@ import de.luckymcdev.foundryengine.network.common.packet.explorer.ClientBoundExp
 import de.luckymcdev.foundryengine.network.common.packet.explorer.ServerBoundExplorerPacket;
 import de.luckymcdev.foundryengine.post.PostProcessingMod;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import foundry.imgui.api.ImGuiMC;
 import foundry.imgui.neoforge.api.event.ImGuiLoadEventsNeoforge;
 import foundry.imgui.neoforge.api.event.RegisterImGuiFontsEventNeoforge;
@@ -61,7 +62,7 @@ import java.util.concurrent.CompletableFuture;
 @Mod(value = EditorMod.MODID, dist = Dist.CLIENT)
 public final class EditorMod implements EngineModPart {
 	public static final String MODID = "foundryengine_editor";
-	public static final ModuleConfig MODULE = new ModuleConfig("Editor");
+	public static final ModuleConfig MODULE = new ModuleConfig(EngineModule.EDITOR);
 	private static final Logger LOGGER = LogUtils.getLogger();
 
 	public EditorMod(IEventBus modBus, ModContainer modContainer) {

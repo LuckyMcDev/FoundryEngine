@@ -1,14 +1,11 @@
 package de.luckymcdev.foundryengine;
 
 import com.mojang.logging.LogUtils;
-import de.luckymcdev.foundryengine.area.AreaMod;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import de.luckymcdev.foundryengine.command.server.FoundryCommands;
 import de.luckymcdev.foundryengine.config.Config;
 import de.luckymcdev.foundryengine.config.StartupConfig;
-import de.luckymcdev.foundryengine.cutscene.CutsceneMod;
 import de.luckymcdev.foundryengine.data.common.gen.BundleDataGenerator;
-import de.luckymcdev.foundryengine.dialogue.DialogueMod;
-import de.luckymcdev.foundryengine.editor.EditorMod;
 import de.luckymcdev.foundryengine.event.common.BlockEvents;
 import de.luckymcdev.foundryengine.event.common.BundleEvents;
 import de.luckymcdev.foundryengine.event.common.ClientEvents;
@@ -25,19 +22,13 @@ import de.luckymcdev.foundryengine.event.common.StageEvents;
 import de.luckymcdev.foundryengine.event.common.modification.BlockModificationEvent;
 import de.luckymcdev.foundryengine.event.common.modification.ItemModificationEvent;
 import de.luckymcdev.foundryengine.event.common.registry.RegistryEvent;
-import de.luckymcdev.foundryengine.game.GameMod;
 import de.luckymcdev.foundryengine.manager.api.LevelTickable;
 import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.manager.api.PlayerLifecycle;
 import de.luckymcdev.foundryengine.manager.api.ServerTickable;
 import de.luckymcdev.foundryengine.network.common.packet.CustomDataPacket;
 import de.luckymcdev.foundryengine.network.common.packet.sync.SavedDataSyncPacket;
-import de.luckymcdev.foundryengine.particle.ParticleMod;
-import de.luckymcdev.foundryengine.post.PostProcessingMod;
 import de.luckymcdev.foundryengine.registry.common.RegistryCollector;
-import de.luckymcdev.foundryengine.sound.SoundMod;
-import de.luckymcdev.foundryengine.waypoint.WaypointMod;
-import de.luckymcdev.foundryengine.world.WorldMod;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -138,10 +129,6 @@ public class EngineMod {
 		return modBus;
 	}
 
-	private static String status(boolean enabled) {
-		return enabled ? "ON   " : "OFF  ";
-	}
-
 	private void registerInternalEvents() {
 		BlockEvents.Internal.register(BUS);
 		ClientEvents.Internal.register(BUS);
@@ -237,25 +224,7 @@ public class EngineMod {
 	}
 
 	private void logModuleStatus() {
-		LOGGER.info("""
-				
-				Foundry Engine Modules:
-				  Core            : ENABLED   | Bundle          : ENABLED
-				  Area            : {}     | Cutscene       : {}
-				  Dialogue        : {}     | Editor         : {}
-				  Game            : {}     | Particle       : {}
-				  Post Processing : {}     | Sound          : {}
-				  Waypoint        : {}     | World          : {}""",
-			status(AreaMod.isEnabled()),
-			status(CutsceneMod.isEnabled()),
-			status(DialogueMod.isEnabled()),
-			status(EditorMod.isEnabled()),
-			status(GameMod.isEnabled()),
-			status(ParticleMod.isEnabled()),
-			status(PostProcessingMod.isEnabled()),
-			status(SoundMod.isEnabled()),
-			status(WaypointMod.isEnabled()),
-			status(WorldMod.isEnabled()));
+		LOGGER.info(EngineModule.statusReport());
 	}
 
 	private void onRegisterCommands(RegisterCommandsEvent event) {

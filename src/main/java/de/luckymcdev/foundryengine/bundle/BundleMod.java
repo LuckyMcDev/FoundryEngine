@@ -10,6 +10,7 @@ import de.luckymcdev.foundryengine.network.common.packet.BundleHashPacket;
 import de.luckymcdev.foundryengine.pack.server.DynamicPackRepository;
 import de.luckymcdev.foundryengine.pack.server.ResourcePackMerger;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
+import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.neoforged.bus.api.IEventBus;
@@ -38,7 +39,7 @@ import java.util.List;
 @Mod(BundleMod.MODID)
 public final class BundleMod implements EngineModPart {
 	public static final String MODID = "foundryengine_bundle";
-	private static final ModuleConfig MODULE = new ModuleConfig("Bundle");
+	private static final ModuleConfig MODULE = new ModuleConfig(EngineModule.BUNDLE);
 	private static final Logger LOGGER = LogUtils.getLogger();
 
 	public BundleMod(IEventBus modBus, ModContainer modContainer) {
