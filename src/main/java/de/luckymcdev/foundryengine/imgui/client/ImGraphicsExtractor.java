@@ -123,7 +123,7 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 		if (image == null || image.getTexture() == null || ImGuiMCImpl.handler == null) {
 			return 0;
 		}
-		return ImGuiMCImpl.handler.getRenderer().getImGuiId(image.getProvider(), null);
+		return ImGuiMCImpl.handler.getRenderer().getImGuiId(image.getProvider(), ImGuiMC.getSampler(image.getTexture().getSampler()));
 	}
 
 	public void drawImage(@Nullable ImTexture texture) {
