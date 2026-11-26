@@ -32,6 +32,10 @@ public class StageRegistry {
 		return metadata;
 	}
 
+	public void unregister(Identifier id) {
+		registry.remove(id);
+	}
+
 	/**
 	 * Drops declared parents that would introduce a cycle (the new stage is transitively
 	 * reachable from the declared parent) and warns instead of crashing the registration.

@@ -44,6 +44,10 @@ public class WaypointManager implements Persistable, Synced {
 		waypointsByDimension.computeIfAbsent(dimension, k -> new ArrayList<>()).add(waypoint);
 	}
 
+	public boolean removeWaypoint(ServerLevel level, Waypoint waypoint) {
+		return removeWaypoint(level, waypoint.x(), waypoint.y(), waypoint.z());
+	}
+
 	public boolean removeWaypoint(ServerLevel level, int x, int y, int z) {
 		ResourceKey<Level> dimension = level.dimension();
 		boolean removed = false;
