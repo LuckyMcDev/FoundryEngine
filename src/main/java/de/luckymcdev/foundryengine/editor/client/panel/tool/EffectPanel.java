@@ -29,7 +29,7 @@ public class EffectPanel extends EditorPanel {
 			g.centeredMessage("Post Processing is disabled.");
 			return;
 		}
-		var mgr = Client.getPostEffectManagerOrNull();
+		var mgr = Client.getPostEffectManager();
 		if (mgr == null) {
 			g.centeredMessage("Post Processing is unavailable.");
 			return;
