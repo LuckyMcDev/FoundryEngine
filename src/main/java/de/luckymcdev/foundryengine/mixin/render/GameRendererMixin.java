@@ -35,7 +35,7 @@ public class GameRendererMixin {
 		)
 	)
 	private void engine$onPostWorldRender(DeltaTracker ticker, CallbackInfo ci) {
-		if (!PostProcessingMod.isEnabled()) {
+		if (!PostProcessingMod.isEnabled() && Client.getPostEffectManager() != null) {
 			return;
 		}
 		if (Client.getPostEffectManager().getRegistry().hasEnabledEffectInPhase(RenderPhase.PRE_GUI)
@@ -57,7 +57,7 @@ public class GameRendererMixin {
 		)
 	)
 	private void engine$onPreScreenDepthClear(DeltaTracker ticker, boolean renderLevel, CallbackInfo ci) {
-		if (!renderLevel || !PostProcessingMod.isEnabled()) {
+		if (!renderLevel || !PostProcessingMod.isEnabled() && Client.getPostEffectManager() != null) {
 			return;
 		}
 
@@ -72,7 +72,7 @@ public class GameRendererMixin {
 	 */
 	@Inject(method = "render", at = @At("TAIL"))
 	private void engine$onPostRender(DeltaTracker ticker, boolean renderLevel, CallbackInfo ci) {
-		if (!PostProcessingMod.isEnabled()) {
+		if (!PostProcessingMod.isEnabled() && Client.getPostEffectManager() != null) {
 			return;
 		}
 		if (Client.getPostEffectManager().getRegistry().hasEnabledEffectInPhase(RenderPhase.POST_RENDER)) {
