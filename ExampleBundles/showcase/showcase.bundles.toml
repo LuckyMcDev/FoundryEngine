@@ -1,8 +1,0 @@
-[[bundles]]
-bundleId = "showcase"
-version = "1.0.0"
-displayName = "Showcase Bundle"
-authors = "FoundryEngine"
-dependencies = [
-    "mod:neoforge@[26.1.2,26.2)"
-]
