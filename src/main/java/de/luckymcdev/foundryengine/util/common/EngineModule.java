@@ -16,6 +16,7 @@ public enum EngineModule {
 	POST_PROCESSING("Post Processing"),
 	SOUND("Sound"),
 	WAYPOINT("Waypoint"),
+	SKYBOX("Skybox"),
 	WORLD("World");
 
 	private final String displayName;

@@ -121,6 +121,17 @@ credits = "${credits}"
 ${logo_key} = "${logo}"
 description = "Runtime Dimensions Creation and other World tools for Foundry Engine."
 
+[[mods]]
+modId = "${skybox_id}"
+version = "${version}"
+displayName = "Foundry Engine: Skybox"
+license = "${license}"
+authors = "${authors}"
+credits = "${credits}"
+${logo_key} = "${logo}"
+description = "Skybox management for Foundry Engine."
+
+
 [[mixins]]
 config = "mixins/foundryengine.clock.mixins.json"
 
@@ -246,6 +257,13 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies."${world_id}"]]
+modId = "${id}"
+type = "required"
+versionRange = "[${version},)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${skybox_id}"]]
 modId = "${id}"
 type = "required"
 versionRange = "[${version},)"

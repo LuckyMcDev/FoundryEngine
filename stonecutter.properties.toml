@@ -22,6 +22,7 @@ mod.particle_id = "foundryengine_particle"
 mod.postprocessing_id = "foundryengine_postprocessing"
 mod.sound_id = "foundryengine_sound"
 mod.waypoint_id = "foundryengine_waypoint"
+mod.skybox_id = "foundryengine_skybox"
 mod.world_id = "foundryengine_world"
 
 # Library versions shared across all Minecraft versions.

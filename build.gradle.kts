@@ -172,6 +172,7 @@ tasks {
 			register("postprocessing_id", "mod.postprocessing_id")
 			register("sound_id", "mod.sound_id")
 			register("waypoint_id", "mod.waypoint_id")
+			register("skybox_id", "mod.skybox_id")
 			register("world_id", "mod.world_id")
         }
 

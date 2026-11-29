@@ -24,6 +24,7 @@ import de.luckymcdev.foundryengine.particle.client.ParticleManager;
 import de.luckymcdev.foundryengine.post.client.PostEffectManager;
 import de.luckymcdev.foundryengine.render.client.MeshRenderer;
 import de.luckymcdev.foundryengine.render.client.obj.ObjModelManager;
+import de.luckymcdev.foundryengine.skybox.client.SkyboxManager;
 import de.luckymcdev.foundryengine.tooltip.client.TooltipManager;
 import de.luckymcdev.foundryengine.waypoint.client.ClientWaypointManager;
 import net.minecraft.client.KeyMapping;
@@ -232,6 +233,10 @@ public final class Client {
 	 */
 	public static @Nullable TooltipManager getTooltipManager() {
 		return MANAGERS.requireOrNull(ManagerKey.TOOLTIP, TooltipManager.class);
+	}
+
+	public static @Nullable SkyboxManager getSkyboxManager() {
+		return MANAGERS.requireOrNull(ManagerKey.SKYBOX, SkyboxManager.class);
 	}
 
 	/**
