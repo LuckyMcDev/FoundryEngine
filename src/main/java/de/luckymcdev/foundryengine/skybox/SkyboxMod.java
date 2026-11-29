@@ -16,6 +16,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.CustomSkyboxRenderer;
 import net.neoforged.neoforge.client.event.RegisterCustomEnvironmentEffectRendererEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.Nullable;
 
 @Mod(value = SkyboxMod.MODID, dist = Dist.CLIENT)
@@ -34,7 +35,7 @@ public class SkyboxMod implements EngineModPart {
 
 		this.skyboxManager = new SkyboxManager();
 		Client.getManagers().register(ManagerKey.SKYBOX, this.skyboxManager);
-		this.skyboxManager.install();
+		NeoForge.EVENT_BUS.addListener(this.skyboxManager::onExtract);
 
 		modBus.addListener(this::registerCustomEnvironmentEffect);
 		modBus.addListener(this::registerRenderPipelines);
@@ -48,7 +49,7 @@ public class SkyboxMod implements EngineModPart {
 	public void onClientSetup(FMLClientSetupEvent event) {
 		SkyboxManager mgr = Client.getManagers().requireOrNull(ManagerKey.SKYBOX, SkyboxManager.class);
 		assert mgr != null;
-		mgr.enable(Level.OVERWORLD, SkyboxType.SHADER);
+		//mgr.enable(Level.OVERWORLD, SkyboxType.SHADER);
 	}
 
 	private void registerCustomEnvironmentEffect(RegisterCustomEnvironmentEffectRendererEvent event) {

@@ -13,7 +13,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.CustomSkyboxRenderer;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix4fc;
 
 import java.util.Map;
@@ -25,17 +24,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.BindGroupLayouts;
 *///?} else {
 import com.mojang.blaze3d.vertex.VertexFormat;
- //?}
+	//?}
 
 public class SkyboxManager implements EngineManager {
-
 	public static final Identifier MANAGED_ID = Common.id("managed");
-
 	private final RenderPipeline textureSkyboxPipeline;
 	private final RenderPipeline shaderSkyboxPipeline;
-
-	private final Map<SkyboxType, CustomSkyboxRenderer> renderers = new ConcurrentHashMap<>();
-	private final Map<ResourceKey<Level>, SkyboxType> enabledByDimension = new ConcurrentHashMap<>();
+	private final Map<Identifier, CustomSkyboxRenderer> renderers = new ConcurrentHashMap<>();
+	private final Map<ResourceKey<Level>, Identifier> enabledByDimension = new ConcurrentHashMap<>();
 
 	private final CustomSkyboxRenderer managedRenderer = new CustomSkyboxRenderer() {
 		@Override
@@ -46,9 +42,7 @@ public class SkyboxManager implements EngineManager {
 			return SkyboxManager.this.renderManagedSky(levelRenderState, skyRenderState, modelViewMatrix, setupFog);
 		}
 	};
-
-	private volatile SkyboxType fallbackType = null;
-	private boolean installed = false;
+	private volatile Identifier fallbackId = null;
 
 	public SkyboxManager() {
 		//? if >=26.2 {
@@ -96,6 +90,15 @@ public class SkyboxManager implements EngineManager {
 		//?}
 	}
 
+	private static SkyboxType fromIdentifier(Identifier id) {
+		for (SkyboxType type : SkyboxType.values()) {
+			if (type.identifier().equals(id)) {
+				return type;
+			}
+		}
+		return null;
+	}
+
 	public RenderPipeline getTextureSkyboxPipeline() {
 		return textureSkyboxPipeline;
 	}
@@ -110,36 +113,78 @@ public class SkyboxManager implements EngineManager {
 
 	public CustomSkyboxRenderer createRenderer(SkyboxType type) {
 		return switch (type) {
-			case TEXTURE -> new EngineTextureSkybox(textureSkyboxPipeline);
+			case TEXTURE -> new EngineTextureSkybox(textureSkyboxPipeline, EngineTextureSkybox.defaultFaces());
 			case SHADER -> new EngineShaderSkybox(shaderSkyboxPipeline);
 		};
 	}
 
+	/**
+	 * Registers the built-in renderer for the given {@link SkyboxType}.
+	 */
 	public CustomSkyboxRenderer registerRenderer(SkyboxType type) {
 		CustomSkyboxRenderer renderer = createRenderer(type);
-		renderers.put(type, renderer);
+		renderers.put(type.identifier(), renderer);
 		return renderer;
 	}
 
-	public void registerRenderer(SkyboxType type, CustomSkyboxRenderer renderer) {
-		renderers.put(type, renderer);
+	/**
+	 * Registers a custom renderer under the given identifier.
+	 */
+	public CustomSkyboxRenderer registerRenderer(Identifier id, CustomSkyboxRenderer renderer) {
+		renderers.put(id, renderer);
+		return renderer;
+	}
+
+	/**
+	 * Registers a texture skybox with explicit face textures.
+	 * Face order: north, south, east, west, up, down.
+	 *
+	 * @param id    the identifier used to enable this skybox with {@link #enable(ResourceKey, Identifier)}
+	 * @param faces exactly six texture identifiers
+	 */
+	public CustomSkyboxRenderer registerTexture(Identifier id, Identifier[] faces) {
+		return registerRenderer(id, new EngineTextureSkybox(textureSkyboxPipeline, faces));
+	}
+
+	/**
+	 * Convenience overload taking the six textures explicitly.
+	 */
+	public CustomSkyboxRenderer registerTexture(Identifier id,
+												Identifier north, Identifier south,
+												Identifier east, Identifier west,
+												Identifier up, Identifier down) {
+		return registerTexture(id, new Identifier[]{north, south, east, west, up, down});
 	}
 
 	public CustomSkyboxRenderer getRenderer(SkyboxType type) {
-		return renderers.get(type);
+		return renderers.get(type.identifier());
+	}
+
+	public CustomSkyboxRenderer getRenderer(Identifier id) {
+		return renderers.get(id);
 	}
 
 	public void enable(ResourceKey<Level> dimension, SkyboxType type) {
-		if (type == null) {
+		enable(dimension, type == null ? null : type.identifier());
+	}
+
+	public void enable(ResourceKey<Level> dimension, Identifier skyboxId) {
+		if (skyboxId == null) {
 			enabledByDimension.remove(dimension);
 		} else {
-			enabledByDimension.put(dimension, type);
+			enabledByDimension.put(dimension, skyboxId);
 		}
 	}
 
 	public void enable(Level level, SkyboxType type) {
 		if (level != null) {
 			enable(level.dimension(), type);
+		}
+	}
+
+	public void enable(Level level, Identifier skyboxId) {
+		if (level != null) {
+			enable(level.dimension(), skyboxId);
 		}
 	}
 
@@ -153,29 +198,32 @@ public class SkyboxManager implements EngineManager {
 		}
 	}
 
-	public SkyboxType getEnabled(ResourceKey<Level> dimension) {
+	/**
+	 * @return the enabled skybox id for the given dimension, or {@code null}.
+	 */
+	public Identifier getEnabled(ResourceKey<Level> dimension) {
 		return enabledByDimension.get(dimension);
 	}
 
 	public SkyboxType getFallback() {
-		return fallbackType;
+		return fallbackId == null ? null : fromIdentifier(fallbackId);
 	}
 
 	public void setFallback(SkyboxType type) {
-		fallbackType = type;
+		fallbackId = type == null ? null : type.identifier();
 	}
 
-	public void install() {
-		if (installed) {
-			return;
-		}
-		installed = true;
-		NeoForge.EVENT_BUS.addListener(this::onExtract);
+	public void setFallback(Identifier skyboxId) {
+		fallbackId = skyboxId;
 	}
 
-	private void onExtract(ExtractLevelRenderStateEvent event) {
+	public Identifier getFallbackId() {
+		return fallbackId;
+	}
+
+	public void onExtract(ExtractLevelRenderStateEvent event) {
 		LevelRenderState state = event.getRenderState();
-		if (resolve(event.getLevel()) != null) {
+		if (resolveRenderer(event.getLevel()) != null) {
 			state.customSkyboxRenderer = managedRenderer;
 		}
 	}
@@ -185,19 +233,23 @@ public class SkyboxManager implements EngineManager {
 									 Matrix4fc modelViewMatrix,
 									 Runnable setupFog) {
 		Minecraft mc = Minecraft.getInstance();
-		SkyboxType type = mc.level != null ? resolve(mc.level) : fallbackType;
-		if (type == null) {
+		CustomSkyboxRenderer delegate = resolveRenderer(mc.level);
+		if (delegate == null) {
 			return false;
 		}
-		CustomSkyboxRenderer delegate = renderers.get(type);
-		return delegate != null && delegate.renderSky(levelRenderState, skyRenderState, modelViewMatrix, setupFog);
+		return delegate.renderSky(levelRenderState, skyRenderState, modelViewMatrix, setupFog);
 	}
 
-	private SkyboxType resolve(Level level) {
+	private Identifier resolveId(Level level) {
 		if (level == null) {
-			return fallbackType;
+			return fallbackId;
 		}
-		SkyboxType byDim = enabledByDimension.get(level.dimension());
-		return byDim != null ? byDim : fallbackType;
+		Identifier id = enabledByDimension.get(level.dimension());
+		return id != null ? id : fallbackId;
+	}
+
+	private CustomSkyboxRenderer resolveRenderer(Level level) {
+		Identifier id = resolveId(level);
+		return id == null ? null : renderers.get(id);
 	}
 }

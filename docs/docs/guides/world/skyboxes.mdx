@@ -1,0 +1,132 @@
+---
+sidebar_position: 6
+title: Skyboxes
+description: Configure built-in and custom skybox renderers by dimension.
+---
+
+# Skyboxes
+
+The client-only skybox module provides a `SkyboxManager` for selecting a renderer by dimension. It includes a texture renderer and a shader renderer. The module must be enabled, and all examples here belong in client-side code.
+
+## Get the manager
+
+Use `Client.getSkyboxManager()` from a client entrypoint. The method returns `null` when the skybox module is disabled, so check it before use:
+
+```java
+import de.luckymcdev.foundryengine.Client;
+import de.luckymcdev.foundryengine.skybox.client.SkyboxManager;
+
+SkyboxManager skyboxes = Client.getSkyboxManager();
+if (skyboxes != null) {
+    // Configure skyboxes here.
+}
+```
+
+Client entrypoints run during client setup, after the manager is registered. See [Entrypoint lifecycle](../entrypoint-lifecycle).
+
+## Select a built-in skybox
+
+Enable a skybox type for a dimension using `enable(ResourceKey<Level>, SkyboxType)`:
+
+```java
+import de.luckymcdev.foundryengine.Client;
+import de.luckymcdev.foundryengine.skybox.client.SkyboxManager;
+import de.luckymcdev.foundryengine.skybox.client.SkyboxType;
+import net.minecraft.world.level.Level;
+
+SkyboxManager skyboxes = Client.getSkyboxManager();
+if (skyboxes != null) {
+    skyboxes.enable(Level.NETHER, SkyboxType.TEXTURE);
+    skyboxes.enable(Level.END, SkyboxType.SHADER);
+}
+```
+
+`Level.OVERWORLD`, `Level.NETHER`, and `Level.END` are dimension keys. `SkyboxType.TEXTURE` uses the six default engine textures; `SkyboxType.SHADER` uses the built-in shader renderer.
+
+## Register a texture skybox
+
+Register six texture identifiers in this order: north, south, east, west, up, down. Then enable the returned identifier for a dimension:
+
+```java
+import de.luckymcdev.foundryengine.Client;
+import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.skybox.client.SkyboxManager;
+import net.minecraft.world.level.Level;
+
+SkyboxManager skyboxes = Client.getSkyboxManager();
+if (skyboxes != null) {
+    var skyboxId = Common.id("skybox/nether_custom");
+    skyboxes.registerTexture(skyboxId,
+        Common.id("textures/skybox/nether/north.png"),
+        Common.id("textures/skybox/nether/south.png"),
+        Common.id("textures/skybox/nether/east.png"),
+        Common.id("textures/skybox/nether/west.png"),
+        Common.id("textures/skybox/nether/up.png"),
+        Common.id("textures/skybox/nether/down.png"));
+    skyboxes.enable(Level.NETHER, skyboxId);
+}
+```
+
+For mod id `yourmodid`, place those files at `assets/yourmodid/textures/skybox/nether/`. `Common.id(...)` creates identifiers in FoundryEngine's namespace, so for textures in your own namespace, construct identifiers with that namespace instead:
+
+```java
+import net.minecraft.resources.Identifier;
+
+Identifier north = Identifier.fromNamespaceAndPath("yourmodid", "textures/skybox/nether/north.png");
+```
+
+Use the same `Identifier.fromNamespaceAndPath("yourmodid", path)` form for the other five faces. Alternatively, pass a six-element `Identifier[]` to `registerTexture(id, faces)` in the same face order. The manager rejects arrays that do not contain exactly six identifiers.
+
+## Fallback and disabling
+
+A fallback is used for dimensions without an explicit selection. It can be either a built-in type or a registered renderer identifier:
+
+```java
+skyboxes.setFallback(SkyboxType.SHADER);
+// Or: skyboxes.setFallback(skyboxId);
+```
+
+Disable the explicit selection for a dimension with `disable`. If a fallback is configured, that fallback can then be used:
+
+```java
+skyboxes.disable(Level.OVERWORLD);
+```
+
+Pass a dimension key such as `Level.OVERWORLD`; the manager also provides overloads that accept a `Level` instance.
+
+## Custom renderers
+
+`SkyboxManager` can register a NeoForge `CustomSkyboxRenderer` under an identifier. Enable that identifier in the same way as a registered texture skybox:
+
+```java
+import de.luckymcdev.foundryengine.Client;
+import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.skybox.client.SkyboxManager;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.client.CustomSkyboxRenderer;
+
+SkyboxManager skyboxes = Client.getSkyboxManager();
+if (skyboxes != null) {
+Identifier customId = Common.id("skybox/custom");
+CustomSkyboxRenderer renderer = (levelRenderState, skyRenderState,
+                                 modelViewMatrix, setupFog) -> {
+    // Issue custom rendering commands here.
+    return true;
+};
+
+skyboxes.registerRenderer(customId, renderer);
+skyboxes.enable(Level.OVERWORLD, customId);
+}
+```
+
+The renderer method returns `true` when it rendered the sky. `registerRenderer(SkyboxType)` instead creates and registers one of the built-in renderers; it does not accept a custom renderer argument.
+
+## Shaders
+
+The built-in shader renderer uses FoundryEngine's `engine_shader_skybox` render pipeline and shader resources under `assets/foundryengine/shaders/core/`. Its fragment shader receives game time in ticks through `ModelOffset.x`. Selecting `SkyboxType.SHADER` uses that built-in shader; placing similarly named shader files in another mod's assets does not change the pipeline's shader resource identifiers. For custom rendering, register a `CustomSkyboxRenderer` as described above.
+
+## Related
+
+- [SkyboxManager API](../managers)
+- [Entrypoint lifecycle](../entrypoint-lifecycle)

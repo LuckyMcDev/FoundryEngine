@@ -35,10 +35,6 @@ Depth passes capture the world depth in a texture that post effects can read. Th
 
 Particles are little quads with a lifetime, a render layer (opaque or translucent), and keyframed data. Keyframe sequences define size, color, and velocity over time; the particle interpolates between keyframes with the chosen easing. Particles render in their layer, so translucent ones blend and opaque ones write depth normally.
 
-## Skybox
-
-The custom skybox is a separate render path. When `CUSTOM_SKYBOX` is enabled, the engine replaces the vanilla sky with its own renderer. The config also controls whether that path is active at all.
-
 ## Related
 
 - Drive effects from scripts: [Add screen effects](../guides/world/screen-effects).

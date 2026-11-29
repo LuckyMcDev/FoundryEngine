@@ -17,7 +17,6 @@ public final class ClientConfig {
 	public static final ModConfigSpec.IntValue ICON_SIZE;
 	public static final ModConfigSpec.BooleanValue SHOW_SLOT_TOOLTIP;
 	public static final ModConfigSpec.ConfigValue<String> BLOCK_ENTITY_RENDER_DISTANCE;
-	public static final ModConfigSpec.BooleanValue CUSTOM_SKYBOX;
 
 	static {
 		ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -73,13 +72,6 @@ public final class ClientConfig {
 			.comment("If they are larger, the game takes longer to create them.")
 			.translation("foundryengine.configuration.icon_size")
 			.defineInRange("ICON_SIZE", 64, 16, 256);
-		Config.pop(builder);
-
-		Config.push(builder, "skybox", "Custom skybox settings.");
-		CUSTOM_SKYBOX = builder
-			.comment("If the custom skybox rendering is used")
-			.translation("foundryengine.configuration.custom_skybox")
-			.define("CUSTOM_SKYBOX", false);
 		Config.pop(builder);
 
 		SPEC = builder.build();

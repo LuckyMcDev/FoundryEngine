@@ -28,27 +28,47 @@ import java.util.OptionalInt;
 import java.util.Optional;
 
 //? if >=26.2 {
-/*import com.mojang.blaze3d.PrimitiveTopology;
+/*import org.joml.Vector4fc;
+import com.mojang.blaze3d.PrimitiveTopology;
 *///?} else {
 import com.mojang.blaze3d.vertex.VertexFormat;
- //?}
+//?}
 
 public class EngineTextureSkybox implements CustomSkyboxRenderer {
-	private static final Identifier[] FACES = {
-		Common.id("textures/skybox/north.png"),
-		Common.id("textures/skybox/south.png"),
-		Common.id("textures/skybox/east.png"),
-		Common.id("textures/skybox/west.png"),
-		Common.id("textures/skybox/up.png"),
-		Common.id("textures/skybox/down.png")
-	};
+
+	/** Order: north, south, east, west, up, down. */
+	public static final int FACE_COUNT = 6;
+
 	private static GpuBuffer cubeBuffer;
 	private static int indexCount;
 	private static GpuSampler sampler;
-	private final RenderPipeline pipeline;
 
-	public EngineTextureSkybox(RenderPipeline pipeline) {
+	private final RenderPipeline pipeline;
+	private final Identifier[] faces;
+
+	public EngineTextureSkybox(RenderPipeline pipeline, Identifier[] faces) {
+		if (faces == null || faces.length != FACE_COUNT) {
+			throw new IllegalArgumentException(
+				"A texture skybox needs exactly " + FACE_COUNT
+					+ " face textures (north, south, east, west, up, down)");
+		}
 		this.pipeline = pipeline;
+		this.faces = faces.clone();
+	}
+
+	/**
+	 * The six faces used by the default {@link SkyboxType#TEXTURE} skybox.
+	 * Order: north, south, east, west, up, down.
+	 */
+	public static Identifier[] defaultFaces() {
+		return new Identifier[] {
+			Common.id("textures/skybox/north.png"),
+			Common.id("textures/skybox/south.png"),
+			Common.id("textures/skybox/east.png"),
+			Common.id("textures/skybox/west.png"),
+			Common.id("textures/skybox/up.png"),
+			Common.id("textures/skybox/down.png")
+		};
 	}
 
 	private static void initResources() {
@@ -135,8 +155,8 @@ public class EngineTextureSkybox implements CustomSkyboxRenderer {
 		OptionalInt clearColor = OptionalInt.empty();
 		//?}
 
-		for (int face = 0; face < 6; face++) {
-			AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(FACES[face]);
+		for (int face = 0; face < FACE_COUNT; face++) {
+			AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(this.faces[face]);
 			try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
 				() -> "engine_texture_skybox_face",
 				target.getColorTextureView(),
