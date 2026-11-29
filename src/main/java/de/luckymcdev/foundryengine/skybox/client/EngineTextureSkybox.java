@@ -176,7 +176,7 @@ public class EngineTextureSkybox implements CustomSkyboxRenderer {
 				//? if >=26.2 {
 				/*pass.drawIndexed(6, 1, face * 6, 0, 0);
 				 *///?} else {
-				pass.drawIndexed(face * 6, 0, 6, 1);
+				pass.drawIndexed(0, face * 6, 6, 1);
 				//?}
 			}
 		}
