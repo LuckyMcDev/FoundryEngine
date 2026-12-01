@@ -4,6 +4,7 @@ import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EnginePaths;
 import de.luckymcdev.foundryengine.config.ClientConfig;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.editor.client.panel.tool.CataloguePanel;
 import de.luckymcdev.foundryengine.icon.client.ImageExportUtil;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
@@ -26,7 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-public class RecipeEditorPanel extends EditorPanel {
+public class RecipeEditorPanel extends Panel {
 	public static final RecipeEditorPanel INSTANCE = new RecipeEditorPanel();
 
 	private static final float TEXTURE_SCALE = 2.0f;

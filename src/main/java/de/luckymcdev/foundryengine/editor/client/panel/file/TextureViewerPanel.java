@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.editor.client.panel.file;
 
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.ImTexture;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
 
 import java.io.File;
 
-public class TextureViewerPanel extends EditorPanel {
+public class TextureViewerPanel extends Panel {
 
 	private static final float MIN_ZOOM = 0.1f;
 	private static final float MAX_ZOOM = 15.0f;

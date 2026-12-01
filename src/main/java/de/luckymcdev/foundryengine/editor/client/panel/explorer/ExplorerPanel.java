@@ -8,7 +8,6 @@ import de.luckymcdev.foundryengine.Server;
 import de.luckymcdev.foundryengine.config.CommonConfig;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.file.CodeEditor;
 import de.luckymcdev.foundryengine.editor.client.panel.file.TextureViewerPanel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
@@ -54,7 +53,7 @@ import java.util.List;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-public class ExplorerPanel extends EditorPanel {
+public class ExplorerPanel extends Panel {
 	public static final ExplorerPanel INSTANCE = new ExplorerPanel();
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final DateTimeFormatter DATE_FMT =

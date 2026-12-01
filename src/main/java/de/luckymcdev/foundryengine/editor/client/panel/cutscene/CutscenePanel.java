@@ -7,7 +7,7 @@ import de.luckymcdev.foundryengine.cutscene.client.CutsceneUiState;
 import de.luckymcdev.foundryengine.cutscene.common.model.Cutscene;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.Arrays;
 import java.util.List;
 
-public class CutscenePanel extends EditorPanel {
+public class CutscenePanel extends Panel {
 	public static final CutscenePanel INSTANCE = new CutscenePanel();
 
 	private static final String[] EASING_NAMES =

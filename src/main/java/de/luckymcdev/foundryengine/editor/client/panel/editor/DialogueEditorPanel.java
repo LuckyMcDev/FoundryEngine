@@ -5,6 +5,7 @@ import de.luckymcdev.foundryengine.dialogue.common.DialogueNode;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueOption;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueTree;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.DialogueSavePacket;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import java.util.ArrayList;
 
 
-public class DialogueEditorPanel extends EditorPanel {
+public class DialogueEditorPanel extends Panel {
 	public static final DialogueEditorPanel INSTANCE = new DialogueEditorPanel();
 	private static final float TREE_PANEL_WIDTH = 220.0f;
 	private static final float SECTION_SPACING = 8.0f;

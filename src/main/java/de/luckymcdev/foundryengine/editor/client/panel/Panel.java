@@ -4,6 +4,8 @@ import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.editor.client.config.ImGuiWindowType;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.config.PanelStyle;
+import de.luckymcdev.foundryengine.editor.client.panel.requirments.MinecraftPanelRequirements;
+import de.luckymcdev.foundryengine.editor.client.panel.requirments.PanelRequirements;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.hotkey.ImHotKey;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcon;
@@ -18,6 +20,9 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class Panel {
 	private static final PanelRequirements REQUIREMENTS = new MinecraftPanelRequirements();
+	private static final long STATUS_DURATION_MS = 4000L;
+	private static final String CONTENT_CHILD_ID = "##panel_content_scroll";
+
 	private final Identifier id;
 	private final Component label;
 	private final @Nullable ImIcon icon;
@@ -31,6 +36,10 @@ public abstract class Panel {
 	private boolean focused;
 	private boolean open;
 	private ImGuiWindowType windowType = ImGuiWindowType.WINDOW;
+
+	private String statusMessage = "";
+	private long statusExpiry = 0L;
+	private boolean beganChild = false;
 
 	protected Panel(Builder builder) {
 		this.id = builder.id;
@@ -88,10 +97,28 @@ public abstract class Panel {
 	protected void onClosed() {
 	}
 
+	/**
+	 * @implNote if you override this method, call {@code super.onPreContent()} to keep the
+	 * transient status-message scroll region working.
+	 */
 	protected void onPreContent() {
+		if (hasStatus() && !hasMenuBar()) {
+			ImGui.beginChild(CONTENT_CHILD_ID, 0, -getStatusReservedHeight(), false);
+			beganChild = true;
+		} else {
+			beganChild = false;
+		}
 	}
 
+	/**
+	 * @implNote if you override this method, call {@code super.onPostContent()} to keep the
+	 * transient status-message rendering working.
+	 */
 	protected void onPostContent() {
+		if (beganChild) {
+			ImGui.endChild();
+		}
+		renderStatus();
 	}
 
 	protected void onPreWindow() {
@@ -166,6 +193,38 @@ public abstract class Panel {
 
 	public final ImGuiWindowType getWindowType() {
 		return windowType;
+	}
+
+	/**
+	 * Display a transient status message for a few seconds at the bottom of the panel.
+	 */
+	protected final void setStatus(String message) {
+		this.statusMessage = message;
+		this.statusExpiry = System.currentTimeMillis() + STATUS_DURATION_MS;
+	}
+
+	private boolean hasStatus() {
+		return !statusMessage.isEmpty() && System.currentTimeMillis() <= statusExpiry;
+	}
+
+	private float getStatusReservedHeight() {
+		return ImGui.getTextLineHeightWithSpacing() + ImGui.getStyle().getItemSpacingY() * 2;
+	}
+
+	private void renderStatus() {
+		if (!hasStatus()) {
+			statusMessage = "";
+			return;
+		}
+
+		ImGui.separator();
+		float availWidth = ImGui.getContentRegionAvailX();
+		float textWidth = ImGui.calcTextSize(statusMessage).x;
+		if (textWidth > availWidth) {
+			ImGui.textWrapped(statusMessage);
+		} else {
+			ImGui.textDisabled(statusMessage);
+		}
 	}
 
 	public final void open() {

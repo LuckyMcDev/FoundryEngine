@@ -1,4 +1,4 @@
-package de.luckymcdev.foundryengine.editor.client.panel;
+package de.luckymcdev.foundryengine.editor.client.panel.requirments;
 
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;

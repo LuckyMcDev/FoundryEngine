@@ -3,7 +3,7 @@ package de.luckymcdev.foundryengine.editor.client.panel.tool;
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.post.PostProcessingMod;
@@ -14,7 +14,7 @@ import imgui.flag.ImGuiStyleVar;
 
 import java.util.List;
 
-public class EffectPanel extends EditorPanel {
+public class EffectPanel extends Panel {
 	public static final EffectPanel INSTANCE = new EffectPanel();
 
 	public EffectPanel() {

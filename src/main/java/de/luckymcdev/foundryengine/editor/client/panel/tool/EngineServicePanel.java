@@ -1,6 +1,6 @@
 package de.luckymcdev.foundryengine.editor.client.panel.tool;
 
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.imgui.client.text.ImGuiCoreTextEditor;
@@ -15,7 +15,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.CompletableFuture;
 
-public abstract class EngineServicePanel<T extends EngineService> extends EditorPanel {
+public abstract class EngineServicePanel<T extends EngineService> extends Panel {
 
 	private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 	protected final ImGuiCoreTextEditor outputEditor;

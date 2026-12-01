@@ -3,14 +3,14 @@ package de.luckymcdev.foundryengine.editor.client.panel.tool;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.config.PanelStyle;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import imgui.ImGui;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Stopwatch;
 
-public class StopwatchPanel extends EditorPanel {
+public class StopwatchPanel extends Panel {
 	public static final StopwatchPanel INSTANCE = new StopwatchPanel("Temporary Stopwatch");
 	private final String displayThing;
 	private Stopwatch stopwatch;

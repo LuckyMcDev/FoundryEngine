@@ -10,7 +10,7 @@ import de.luckymcdev.foundryengine.cutscene.common.model.CutsceneAttachment;
 import de.luckymcdev.foundryengine.cutscene.common.model.EffectAttachment;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.manager.api.ManagerKey;
@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * Dedicated cutscene timeline / preview / effects panel.
  */
-public class CutsceneTimelinePanel extends EditorPanel {
+public class CutsceneTimelinePanel extends Panel {
 	public static final CutsceneTimelinePanel INSTANCE = new CutsceneTimelinePanel();
 
 	private static final String[] EASING_NAMES =

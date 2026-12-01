@@ -10,6 +10,7 @@ import de.luckymcdev.foundryengine.editor.client.panel.editor.RecipeEditorPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.explorer.ExplorerPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.test.GizmoTestPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.test.NodeTestPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.test.SmokeTestPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.test.TestPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.test.TextEditorTestPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.tool.CataloguePanel;
@@ -98,7 +99,7 @@ public final class EditorMod implements EngineModPart {
 
 	@Override
 	public void onClientSetup(FMLClientSetupEvent event) {
-		Client.getEditorManager().register(TestPanel.INSTANCE, NodeTestPanel.INSTANCE, GizmoTestPanel.INSTANCE, TextEditorTestPanel.INSTANCE);
+		Client.getEditorManager().register(TestPanel.INSTANCE, NodeTestPanel.INSTANCE, GizmoTestPanel.INSTANCE, TextEditorTestPanel.INSTANCE, SmokeTestPanel.INSTANCE);
 		Client.getEditorManager().register(MinecraftToolsPanel.INSTANCE, DevToolsPanel.INSTANCE);
 		Client.getEditorManager().register(PakkuPanel.INSTANCE, GitPanel.INSTANCE);
 		Client.getEditorManager().register(RecipeEditorPanel.INSTANCE, CataloguePanel.INSTANCE);

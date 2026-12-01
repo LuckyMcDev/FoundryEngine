@@ -4,7 +4,7 @@ import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.command.client.ItemCommandManager;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundChangeWeatherPacket;
@@ -22,7 +22,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.List;
 
-public class MinecraftToolsPanel extends EditorPanel {
+public class MinecraftToolsPanel extends Panel {
 	public static final MinecraftToolsPanel INSTANCE = new MinecraftToolsPanel();
 	public static final ImString COMMAND_INPUT = new ImString();
 

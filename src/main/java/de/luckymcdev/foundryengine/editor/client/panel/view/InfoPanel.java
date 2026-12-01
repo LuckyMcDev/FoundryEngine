@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EngineMod;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.imgui.client.text.ImGuiCoreTextEditor;
@@ -15,7 +15,7 @@ import net.minecraft.SharedConstants;
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL20.GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS;
 
-public class InfoPanel extends EditorPanel {
+public class InfoPanel extends Panel {
 	public static final InfoPanel INSTANCE = new InfoPanel();
 	private final ImGuiCoreTextEditor licenseFoundryEditor;
 	private final ImGuiCoreTextEditor licenseImGuiEditor;

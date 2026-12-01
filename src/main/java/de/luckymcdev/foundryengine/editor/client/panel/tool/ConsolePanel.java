@@ -2,7 +2,7 @@ package de.luckymcdev.foundryengine.editor.client.panel.tool;
 
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.log.common.EngineLogAppender;
@@ -24,7 +24,7 @@ import java.util.List;
  * at an outside program.
  * Starts capturing the Log at {@link FMLConstructModEvent}
  */
-public class ConsolePanel extends EditorPanel {
+public class ConsolePanel extends Panel {
 	public static final ConsolePanel INSTANCE = new ConsolePanel();
 
 	private final ImString filter = new ImString(256);

@@ -2,7 +2,7 @@ package de.luckymcdev.foundryengine.editor.client.panel.test;
 
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.node.client.NodeBuilder;
@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-public class NodeTestPanel extends EditorPanel {
+public class NodeTestPanel extends Panel {
 	public static final NodeTestPanel INSTANCE = new NodeTestPanel();
 
 	private final NodeEditorInstance<Double> editor;

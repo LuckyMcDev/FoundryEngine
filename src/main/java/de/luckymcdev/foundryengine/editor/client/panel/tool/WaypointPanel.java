@@ -3,7 +3,7 @@ package de.luckymcdev.foundryengine.editor.client.panel.tool;
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.editor.WaypointPacket;
@@ -23,7 +23,7 @@ import org.joml.Vector3f;
 
 import java.util.List;
 
-public class WaypointPanel extends EditorPanel {
+public class WaypointPanel extends Panel {
 	public static final WaypointPanel INSTANCE = new WaypointPanel();
 	private static final Color[] PRESET_COLORS = {
 		Color.WHITE, Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN,

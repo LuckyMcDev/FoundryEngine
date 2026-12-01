@@ -3,7 +3,7 @@ package de.luckymcdev.foundryengine.editor.client.panel.tool;
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.editor.client.panel.file.CodeEditor;
 import de.luckymcdev.foundryengine.ide.client.WorkspaceState;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
@@ -26,7 +26,7 @@ import org.codehaus.groovy.control.SourceUnit;
 import java.util.ArrayList;
 import java.util.List;
 
-public class OutlinePanel extends EditorPanel {
+public class OutlinePanel extends Panel {
 	public static final OutlinePanel INSTANCE = new OutlinePanel();
 
 	private OutlinePanel() {

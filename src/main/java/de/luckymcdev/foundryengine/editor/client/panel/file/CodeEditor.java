@@ -4,7 +4,7 @@ import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.config.ClientConfig;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.ide.client.compiler.DryRunCompiler;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.hotkey.ImHotKey;
@@ -33,7 +33,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class CodeEditor extends EditorPanel {
+public class CodeEditor extends Panel {
 	private static final String POPUP_SAVE_CONFIRM = "Unsaved Changes?###save_confirm";
 	private static final String POPUP_GOTO_LINE = "Go to Line###goto_line";
 	private static final float BUTTON_WIDTH = 120.0f;

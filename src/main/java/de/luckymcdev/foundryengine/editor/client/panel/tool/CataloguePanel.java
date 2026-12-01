@@ -3,7 +3,7 @@ package de.luckymcdev.foundryengine.editor.client.panel.tool;
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.ImTexture;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
-public class CataloguePanel extends EditorPanel {
+public class CataloguePanel extends Panel {
 	public static final CataloguePanel INSTANCE = new CataloguePanel();
 	private static final float ITEM_SIZE = 64.0f;
 	private static final Identifier NAMETAG_ID = Identifier.parse("minecraft:name_tag");

@@ -6,6 +6,7 @@ import de.luckymcdev.foundryengine.area.common.Area;
 import de.luckymcdev.foundryengine.area.common.AreaManager;
 import de.luckymcdev.foundryengine.area.common.BlockArea;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.editor.AreaPacket;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Map;
 
-public class AreaPanel extends EditorPanel {
+public class AreaPanel extends Panel {
 	public static final AreaPanel INSTANCE = new AreaPanel();
 
 	private static final float LEFT_PANEL_WIDTH = 240.0f;

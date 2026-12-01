@@ -3,7 +3,7 @@ package de.luckymcdev.foundryengine.editor.client.panel.tool;
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
-import de.luckymcdev.foundryengine.editor.client.panel.editor.EditorPanel;
+import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.editor.client.panel.file.CodeEditor;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Comparator;
 
-public class ProblemsPanel extends EditorPanel {
+public class ProblemsPanel extends Panel {
 	public static final ProblemsPanel INSTANCE = new ProblemsPanel();
 
 	private ProblemsPanel() {

@@ -1,4 +1,4 @@
-package de.luckymcdev.foundryengine.editor.client.panel;
+package de.luckymcdev.foundryengine.editor.client.panel.requirments;
 
 import net.minecraft.server.permissions.PermissionLevel;
 
