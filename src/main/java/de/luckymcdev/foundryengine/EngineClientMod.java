@@ -8,7 +8,6 @@ import de.luckymcdev.foundryengine.command.client.ItemCommandManager;
 import de.luckymcdev.foundryengine.command.client.suggest.nbt.NbtSuggestions;
 import de.luckymcdev.foundryengine.config.Config;
 import de.luckymcdev.foundryengine.event.client.registry.RegistryEventClient;
-import de.luckymcdev.foundryengine.ext.client.ModPathRecorder;
 import de.luckymcdev.foundryengine.gizmo.client.GizmoBuffer;
 import de.luckymcdev.foundryengine.gizmo.client.GizmoRenderer;
 import de.luckymcdev.foundryengine.manager.api.ClientTickable;
@@ -93,7 +92,6 @@ public class EngineClientMod {
 		}
 		*///?}
 		NbtSuggestions.init();
-		ModPathRecorder.record();
 		var collector = Common.getRegistryCollector();
 		if (collector != null) {
 			RegistryEventClient.registerRenderers(collector);
