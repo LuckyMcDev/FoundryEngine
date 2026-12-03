@@ -235,7 +235,8 @@ public class ImHotKey {
 
 				boolean down = keyDown.getOrDefault(key.imguiKey, false);
 				ImGui.pushStyleColor(ImGuiCol.Button, down ? ACTIVE_COLOR : INACTIVE_COLOR);
-				if (ImGui.button(key.label, key.width, 40)) {
+				String buttonLabel = key.label + "##" + key.imguiKey;
+				if (ImGui.button(buttonLabel, key.width, 40)) {
 					keyDown.put(key.imguiKey, !down);
 				}
 				ImGui.popStyleColor();
