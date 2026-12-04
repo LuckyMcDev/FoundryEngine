@@ -1,12 +1,11 @@
 package de.luckymcdev.foundryengine.cutscene.common;
 
-import de.luckymcdev.foundryengine.cutscene.common.util.ServerScreenEffectManager;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
-import de.luckymcdev.foundryengine.manager.api.PlayerLifecycle;
-import de.luckymcdev.foundryengine.manager.api.ServerTickable;
+import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -17,10 +16,9 @@ import java.util.UUID;
 /**
  * Server-side tracker for active cutscene playbacks per player (used for temporary invulnerability etc.).
  */
-public class CutsceneSessionManager implements EngineManager, ServerTickable, PlayerLifecycle {
+public class CutsceneSessionManager implements EngineManager {
 	private final Map<UUID, ArrayDeque<Integer>> playerInstances = new HashMap<>();
 
-	@Override
 	public void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
 		MinecraftServer server = event.getServer();
 		Iterator<Map.Entry<UUID, ArrayDeque<Integer>>> it = playerInstances.entrySet().iterator();
@@ -71,7 +69,7 @@ public class CutsceneSessionManager implements EngineManager, ServerTickable, Pl
 	 * does not depend on which tracker ticks first.
 	 */
 	public boolean shouldPlayerBeProtected(ServerPlayer player) {
-		return inCutscene(player) || ServerScreenEffectManager.inScreenEffect(player);
+		return inCutscene(player) || Common.getServerScreenEffectManager().inScreenEffect(player);
 	}
 
 	/**
@@ -90,8 +88,10 @@ public class CutsceneSessionManager implements EngineManager, ServerTickable, Pl
 	 * tracker entry is cleared from the disconnect handler in the mod entrypoint so stale
 	 * entries cannot leave the player permanently invulnerable.
 	 */
-	public void onPlayerDisconnect(ServerPlayer player) {
-		playerInstances.remove(player.getUUID());
+	public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+		if (event.getEntity() instanceof ServerPlayer player) {
+			playerInstances.remove(player.getUUID());
+		}
 	}
 
 	public boolean inCutscene(ServerPlayer player) {

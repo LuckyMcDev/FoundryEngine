@@ -13,7 +13,6 @@ import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
 import de.luckymcdev.foundryengine.network.common.packet.editor.LinearizeCutscenePacket;
 import de.luckymcdev.foundryengine.post.PostProcessingMod;
@@ -491,7 +490,7 @@ public class CutsceneTimelinePanel extends Panel {
 		// Preview button for effects
 		ImGui.sameLine();
 		var postEffectManager = PostProcessingMod.isEnabled()
-			? Client.getManagers().get(ManagerKey.POST_EFFECT, PostEffectManager.class)
+			? Client.getManagers().get(PostEffectManager.class)
 			: null;
 		if (postEffectManager == null) {
 			ImGui.beginDisabled();

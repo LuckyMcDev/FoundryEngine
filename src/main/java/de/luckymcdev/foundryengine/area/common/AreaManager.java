@@ -6,10 +6,10 @@ import de.luckymcdev.foundryengine.area.common.module.AreaLeaveModule;
 import de.luckymcdev.foundryengine.area.common.module.AreaModule;
 import de.luckymcdev.foundryengine.area.common.module.AreaTickModule;
 import de.luckymcdev.foundryengine.area.common.preset.AreaPreset;
-import de.luckymcdev.foundryengine.manager.api.LevelTickable;
-import de.luckymcdev.foundryengine.manager.api.Persistable;
-import de.luckymcdev.foundryengine.manager.api.Synced;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.Persistable;
 import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
+import de.luckymcdev.foundryengine.savedata.common.SaveSection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -36,8 +36,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 
-public class AreaManager implements Persistable, Synced, LevelTickable {
-	public static final String SAVE_SECTION = "areas";
+public class AreaManager implements EngineManager, Persistable {
+	public static final SaveSection SAVE_SECTION = new SaveSection("areas");
 	private static final int SPATIAL_CELL_SIZE = 32;
 	private final SavedDataManager savedDataManager;
 	private final Map<Identifier, AreaModule> moduleTypes = new HashMap<>();
@@ -180,11 +180,10 @@ public class AreaManager implements Persistable, Synced, LevelTickable {
 	}
 
 	@Override
-	public String saveSection() {
+	public SaveSection saveSection() {
 		return SAVE_SECTION;
 	}
 
-	@Override
 	public void onLevelTick(LevelTickEvent.Post event) {
 		if (!(event.getLevel() instanceof ServerLevel level)) {
 			return;

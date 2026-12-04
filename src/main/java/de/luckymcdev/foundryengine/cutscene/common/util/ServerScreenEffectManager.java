@@ -1,18 +1,21 @@
 package de.luckymcdev.foundryengine.cutscene.common.util;
 
 import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-public class ServerScreenEffectManager {
-	private static final HashMap<ServerPlayer, ArrayList<Integer>> playerTracker = new HashMap<>();
+public class ServerScreenEffectManager implements EngineManager {
+	private final HashMap<ServerPlayer, ArrayList<Integer>> playerTracker = new HashMap<>();
 
-	public static void tick() {
+	public void onServerTick(ServerTickEvent.Post event) {
 		Iterator<Map.Entry<ServerPlayer, ArrayList<Integer>>> it = playerTracker.entrySet().iterator();
 		while (it.hasNext()) {
 			Map.Entry<ServerPlayer, ArrayList<Integer>> entry = it.next();
@@ -37,7 +40,7 @@ public class ServerScreenEffectManager {
 		}
 	}
 
-	public static boolean inScreenEffect(ServerPlayer player) {
+	public boolean inScreenEffect(ServerPlayer player) {
 		return playerTracker.get(player) != null;
 	}
 
@@ -46,7 +49,7 @@ public class ServerScreenEffectManager {
 	 * cutscene). The predicate is evaluated from both trackers in one place so the outcome
 	 * does not depend on which tracker ticks first.
 	 */
-	public static boolean shouldPlayerBeProtected(ServerPlayer player) {
+	public boolean shouldPlayerBeProtected(ServerPlayer player) {
 		return inScreenEffect(player) || Common.getCutsceneSessionManager().inCutscene(player);
 	}
 
@@ -54,7 +57,7 @@ public class ServerScreenEffectManager {
 	 * Re-asserts the player's invulnerability from the combined state of both trackers,
 	 * clearing it only when no tracker still protects the player.
 	 */
-	private static void reassertInvulnerability(ServerPlayer player) {
+	private void reassertInvulnerability(ServerPlayer player) {
 		GameType mode = player.gameMode.getGameModeForPlayer();
 		if (mode == GameType.SURVIVAL || mode == GameType.ADVENTURE) {
 			player.setInvulnerable(shouldPlayerBeProtected(player));
@@ -64,11 +67,13 @@ public class ServerScreenEffectManager {
 	/**
 	 * Clears this tracker for a player leaving the server.
 	 */
-	public static void onPlayerDisconnect(ServerPlayer player) {
-		playerTracker.remove(player);
+	public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+		if (event.getEntity() instanceof ServerPlayer player) {
+			playerTracker.remove(player);
+		}
 	}
 
-	public static void addInstance(ServerPlayer player, int ticks) {
+	public void addInstance(ServerPlayer player, int ticks) {
 		ArrayList<Integer> playerInstances = playerTracker.get(player);
 		if (playerInstances != null) {
 			playerInstances.add(ticks);

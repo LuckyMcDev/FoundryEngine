@@ -5,7 +5,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.manager.api.Render;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import de.luckymcdev.foundryengine.waypoint.common.Waypoint;
 import net.minecraft.client.KeyMapping;
@@ -13,12 +13,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Vec3i;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import de.luckymcdev.foundryengine.network.common.packet.editor.WaypointPacket;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 import de.luckymcdev.foundryengine.gizmo.client.WorldGizmo;
@@ -34,7 +39,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 //?}
 
-public class ClientWaypointManager implements Render {
+public class ClientWaypointManager implements EngineManager {
 	public static final KeyMapping PRIMARY_WAYPOINT_KEY = new KeyMapping(
 		"key.foundryengine.primary_waypoint",
 		InputConstants.Type.KEYSYM,
@@ -47,6 +52,28 @@ public class ClientWaypointManager implements Render {
 		GLFW.GLFW_KEY_M,
 		Client.EDITOR_CATEGORY
 	);
+
+	public void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+		event.register(PRIMARY_WAYPOINT_KEY);
+		event.register(REMOVE_WAYPOINT_KEY);
+	}
+
+	public void onClientTickPost(ClientTickEvent.Post event) {
+		Vec3i coords = Client.getBlockHitOrNull();
+		while (PRIMARY_WAYPOINT_KEY.consumeClick()) {
+			if (coords != null) {
+				ClientPacketDistributor.sendToServer(
+					WaypointPacket.add(coords.getX(), coords.getY(), coords.getZ(),
+						"Info", "I", Color.TURQUOISE));
+			}
+		}
+		while (REMOVE_WAYPOINT_KEY.consumeClick()) {
+			if (coords != null) {
+				ClientPacketDistributor.sendToServer(
+					WaypointPacket.remove(coords.getX(), coords.getY(), coords.getZ()));
+			}
+		}
+	}
 
 	//? if >=26.2 {
 	/*public void renderWaypoints(RenderLevelStageEvent.AfterLevel context, SubmitNodeStorage submitNodes) {
@@ -199,13 +226,15 @@ public class ClientWaypointManager implements Render {
 	//?}
 
 	//? if >=26.2 {
-	/*@Override
-	public void render(RenderLevelStageEvent.AfterLevel event, SubmitNodeStorage submitNodes) {
-		renderWaypoints(event, submitNodes);
+	/*
+	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+		var submitNodes = Client.getSubmitNodeStorage();
+		if (submitNodes != null) {
+			renderWaypoints(event, submitNodes);
+		}
 	}*/
 	//?} else {
-	@Override
-	public void render(RenderLevelStageEvent.AfterLevel event) {
+	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		renderWaypoints(event);
 	}
 	//?}

@@ -10,13 +10,6 @@ import de.luckymcdev.foundryengine.config.Config;
 import de.luckymcdev.foundryengine.event.client.registry.RegistryEventClient;
 import de.luckymcdev.foundryengine.gizmo.client.GizmoBuffer;
 import de.luckymcdev.foundryengine.gizmo.client.GizmoRenderer;
-import de.luckymcdev.foundryengine.manager.api.ClientTickable;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
-import de.luckymcdev.foundryengine.manager.api.Render;
-import de.luckymcdev.foundryengine.particle.ParticleMod;
-import de.luckymcdev.foundryengine.particle.client.ParticleManager;
-import de.luckymcdev.foundryengine.post.PostProcessingMod;
-import de.luckymcdev.foundryengine.post.client.PostEffectManager;
 import de.luckymcdev.foundryengine.render.client.EngineSceneDepth;
 import de.luckymcdev.foundryengine.render.client.MeshRenderer;
 import de.luckymcdev.foundryengine.render.client.obj.ObjModelManager;
@@ -24,19 +17,15 @@ import de.luckymcdev.foundryengine.tooltip.client.TooltipManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.slf4j.Logger;
 import net.neoforged.neoforge.client.event.*;
 
@@ -49,8 +38,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 //?}
 
 /**
- * Core client entrypoint — registry renderers, shared client commands, tooltips,
- * and the central render/tick coordinator.
+ * Core client entrypoint — shared registry handling, commands, and render-frame coordination.
  */
 @Mod(value = Common.MODID, dist = Dist.CLIENT)
 public class EngineClientMod {
@@ -61,31 +49,28 @@ public class EngineClientMod {
 	private static final IEventBus BUS = NeoForge.EVENT_BUS;
 
 	public EngineClientMod(IEventBus modBus, ModContainer modContainer) {
-		Client.getManagers().register(ManagerKey.MESH, new MeshRenderer());
-		Client.getManagers().register(ManagerKey.OBJ_MODEL, new ObjModelManager());
-		Client.getManagers().register(ManagerKey.ITEM_COMMAND, new ItemCommandManager());
-		Client.getManagers().register(ManagerKey.TOOLTIP, new TooltipManager());
+		Client.getManagers().register(new MeshRenderer());
+		var objModelManager = Client.getManagers().register(new ObjModelManager());
+		var itemCommandManager = Client.getManagers().register(new ItemCommandManager());
+		var tooltipManager = Client.getManagers().register(new TooltipManager());
 		modBus.addListener(this::onClientSetup);
-		modBus.addListener(this::addClientReloadListener);
-		modBus.addListener(this::onRegisterParticleProviders);
+		modBus.addListener(objModelManager::onAddClientReloadListeners);
 		modBus.addListener(this::onRegisterMenuScreens);
 		BUS.addListener(this::onRegisterCommands);
-		BUS.addListener(this::onRenderLevel);
+		BUS.addListener(EventPriority.HIGHEST, this::onRenderLevelStart);
+		BUS.addListener(EventPriority.LOWEST, this::onRenderLevelEnd);
 		BUS.addListener(this::onAfterOpaqueFeatures);
-		BUS.addListener(this::dispatchClientTick);
-		BUS.addListener(this::onItemTooltip);
-		BUS.addListener(this::onRightClickItem);
+		var savedData = Common.getSavedDataManager();
+		BUS.addListener(savedData::onClientTick);
+		BUS.addListener(savedData::onClientLogout);
+		BUS.addListener(itemCommandManager::onItemTooltip);
+		BUS.addListener(tooltipManager::onItemTooltip);
+		BUS.addListener(itemCommandManager::onRightClickItem);
 
 		Config.registerClient(modContainer);
 	}
 
 	private void onClientSetup(FMLClientSetupEvent event) {
-		if (ParticleMod.isEnabled()) {
-			Client.getManagers().register(ManagerKey.PARTICLE, new ParticleManager());
-		}
-		if (PostProcessingMod.isEnabled()) {
-			Client.getManagers().register(ManagerKey.POST_EFFECT, new PostEffectManager());
-		}
 		//? if >=26.2 {
 		/*if (Minecraft.getInstance().options.preferredGraphicsBackend().get() == PreferredGraphicsApi.VULKAN) {
 			//throw new EngineException("Sadly due to how FoundryEngine renders its InGame Editor, Vulkan is not supported at this Time. Switch to OpenGL. or delte the Mod.");
@@ -95,17 +80,6 @@ public class EngineClientMod {
 		var collector = Common.getRegistryCollector();
 		if (collector != null) {
 			RegistryEventClient.registerRenderers(collector);
-		}
-	}
-
-	private void addClientReloadListener(AddClientReloadListenersEvent event) {
-		event.addListener(Common.id("obj_models"), Client.getObjModelManager());
-	}
-
-	private void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
-		var collector = Common.getRegistryCollector();
-		if (collector != null) {
-			RegistryEventClient.registerParticleProviders(event, collector);
 		}
 	}
 
@@ -120,52 +94,36 @@ public class EngineClientMod {
 		FoundryCommandsClient.registerAll(event.getDispatcher(), event.getBuildContext());
 	}
 
-	private void onItemTooltip(ItemTooltipEvent event) {
-		Client.getItemCommandManager().handleItemTooltip(event);
-		Client.getTooltipManager().handleItemTooltip(event);
-	}
-
-	private void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-		Client.getItemCommandManager().handleRightClick(event);
-	}
-
 	private void onAfterOpaqueFeatures(RenderLevelStageEvent.AfterOpaqueFeatures event) {
 		EngineSceneDepth.update();
 	}
 
-	private void dispatchClientTick(ClientTickEvent.Pre event) {
-		for (ClientTickable manager : Client.getManagers().getAll(ClientTickable.class)) {
-			manager.onClientTick(event);
-		}
+	private void onRenderLevelStart(RenderLevelStageEvent.AfterLevel event) {
+		var camState = event.getLevelRenderState().cameraRenderState;
+		Client.updateMain(camState.viewRotationMatrix, camState.projectionMatrix);
+		GizmoBuffer.startFrame();
+		//? if >=26.2 {
+		/*Client.setSubmitNodeStorage(new net.minecraft.client.renderer.SubmitNodeStorage());
+		*///?}
 	}
 
 	//? if >=26.2 {
-	/*private void onRenderLevel(RenderLevelStageEvent.AfterLevel event) {
-		var camState = event.getLevelRenderState().cameraRenderState;
-		Client.updateMain(camState.viewRotationMatrix, camState.projectionMatrix);
-
-		GizmoBuffer.startFrame();
-
-		var mc = Minecraft.getInstance();
-		var submitNodeStorage = new net.minecraft.client.renderer.SubmitNodeStorage();
-		for (Render renderer : Client.getManagers().getAll(Render.class)) {
-			renderer.render(event, submitNodeStorage);
+	/*private void onRenderLevelEnd(RenderLevelStageEvent.AfterLevel event) {
+		var submitNodeStorage = Client.getSubmitNodeStorage();
+		if (submitNodeStorage == null) {
+			return;
 		}
-		GizmoRenderer.render(submitNodeStorage, camState, false);
-
-		mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submitNodeStorage);
+		try {
+			var camState = event.getLevelRenderState().cameraRenderState;
+			GizmoRenderer.render(submitNodeStorage, camState, false);
+			Minecraft.getInstance().gameRenderer.featureRenderDispatcher().renderAllFeatures(submitNodeStorage);
+		} finally {
+			Client.setSubmitNodeStorage(null);
+		}
 	}
 	*///?} else {
-	private void onRenderLevel(RenderLevelStageEvent.AfterLevel event) {
+	private void onRenderLevelEnd(RenderLevelStageEvent.AfterLevel event) {
 		var camState = event.getLevelRenderState().cameraRenderState;
-		Client.updateMain(camState.viewRotationMatrix, camState.projectionMatrix);
-
-		GizmoBuffer.startFrame();
-
-		for (Render renderer : Client.getManagers().getAll(Render.class)) {
-			renderer.render(event);
-		}
-
 		var mc = Minecraft.getInstance();
 		var poseStack = new PoseStack();
 		var bufferSource = mc.renderBuffers().bufferSource();

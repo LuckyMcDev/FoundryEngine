@@ -2,13 +2,16 @@ package de.luckymcdev.foundryengine.post.client;
 
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.post.client.internal.PostEffectEntry;
 import de.luckymcdev.foundryengine.post.client.internal.PostEffectRegistry;
 import net.minecraft.client.renderer.UniformValue;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
@@ -31,6 +34,13 @@ public final class PostEffectManager implements EngineManager {
 	private float screenEffectOutro;
 	private LerpType screenEffectLerp = LerpType.LINEAR;
 	private boolean inScreenEffect;
+
+	public void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
+		event.addListener(Common.id("post_effects"), (s, bg, barrier, game) ->
+			CompletableFuture.<Void>supplyAsync(() -> null, bg)
+				.thenCompose(barrier::wait)
+				.thenAcceptAsync(v -> registry.invalidatePipelineCaches(), game));
+	}
 
 	public PostEffectManager() {
 		black = cutscene(Common.id("black"));

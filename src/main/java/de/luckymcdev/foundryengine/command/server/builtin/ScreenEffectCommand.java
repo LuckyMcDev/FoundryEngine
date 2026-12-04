@@ -103,7 +103,7 @@ public class ScreenEffectCommand implements EngineCommand {
 
 		for (ServerPlayer player : players) {
 			PacketDistributor.sendToPlayer(player, new ScreenEffectPacket(effect, intro, hold, outro, easing));
-			ServerScreenEffectManager.addInstance(player, intro + hold + outro);
+			Common.getServerScreenEffectManager().addInstance(player, intro + hold + outro);
 			if (!command.isEmpty()) {
 				MinecraftServer server = player.level().getServer();
 				if (server != null) {

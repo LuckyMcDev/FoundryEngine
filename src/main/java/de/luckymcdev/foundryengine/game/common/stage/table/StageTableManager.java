@@ -1,6 +1,6 @@
 package de.luckymcdev.foundryengine.game.common.stage.table;
 
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.resources.Identifier;
 
 import java.util.Collection;

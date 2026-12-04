@@ -18,8 +18,7 @@ import de.luckymcdev.foundryengine.ide.client.WorkspaceState;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.ImGuiManager;
 import de.luckymcdev.foundryengine.imgui.client.hotkey.HotKeyManager;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
-import de.luckymcdev.foundryengine.manager.api.ManagerRegistry;
+import de.luckymcdev.foundryengine.manager.common.EngineManagers;
 import de.luckymcdev.foundryengine.particle.client.ParticleManager;
 import de.luckymcdev.foundryengine.post.client.PostEffectManager;
 import de.luckymcdev.foundryengine.render.client.MeshRenderer;
@@ -51,10 +50,11 @@ import java.nio.charset.StandardCharsets;
 
 //? if >=26.2 {
 /*import com.mojang.blaze3d.GpuFormat;
+import net.minecraft.client.renderer.SubmitNodeStorage;
  *///?}
 
 /**
- * Client-side singleton providing access to all client subsystems and utility methods.
+ * Client-side access facade for client subsystems and utility methods.
  */
 public final class Client {
 	public static final Matrix4f MODEL_VIEW = new Matrix4f();
@@ -79,7 +79,10 @@ public final class Client {
 		EDITOR_CATEGORY
 	);
 	public static final Logger LOGGER = LogUtils.getLogger();
-	private static final ManagerRegistry MANAGERS = new ManagerRegistry();
+	private static final EngineManagers MANAGERS = new EngineManagers();
+	//? if >=26.2 {
+	/*private static @Nullable SubmitNodeStorage submitNodeStorage;
+	*///?}
 	private static final ImGraphicsExtractor IM_GRAPHICS_EXTRACTOR = new ImGraphicsExtractor();
 	private static final MainMenu MAIN_MENU = new MainMenu();
 	private static final EditorController EDITOR_CONTROLLER = new EditorController();
@@ -90,9 +93,19 @@ public final class Client {
 		throw new UtilityClassException();
 	}
 
-	public static ManagerRegistry getManagers() {
+	public static EngineManagers getManagers() {
 		return MANAGERS;
 	}
+
+	//? if >=26.2 {
+	/*public static @Nullable SubmitNodeStorage getSubmitNodeStorage() {
+		return submitNodeStorage;
+	}
+
+	public static void setSubmitNodeStorage(@Nullable SubmitNodeStorage storage) {
+		submitNodeStorage = storage;
+	}
+	*///?}
 
 	/**
 	 * Returns the recipe manager from the integrated server, or null.
@@ -109,7 +122,7 @@ public final class Client {
 	 * Returns the ImGui manager, or null if unavailable.
 	 */
 	public static @Nullable ImGuiManager getImGuiManager() {
-		return MANAGERS.requireOrNull(ManagerKey.IMGUI, ImGuiManager.class);
+		return MANAGERS.requireOrNull(ImGuiManager.class);
 	}
 
 	/**
@@ -130,28 +143,28 @@ public final class Client {
 	 * Returns the editor manager, or null if unavailable.
 	 */
 	public static @Nullable EditorManager getEditorManager() {
-		return MANAGERS.requireOrNull(ManagerKey.EDITOR, EditorManager.class);
+		return MANAGERS.requireOrNull(EditorManager.class);
 	}
 
 	/**
 	 * Returns the particle manager, or null if unavailable.
 	 */
 	public static @Nullable ParticleManager getParticleManager() {
-		return MANAGERS.requireOrNull(ManagerKey.PARTICLE, ParticleManager.class);
+		return MANAGERS.requireOrNull(ParticleManager.class);
 	}
 
 	/**
 	 * Returns the mesh renderer, or null if unavailable.
 	 */
 	public static @Nullable MeshRenderer getMeshRenderer() {
-		return MANAGERS.requireOrNull(ManagerKey.MESH, MeshRenderer.class);
+		return MANAGERS.requireOrNull(MeshRenderer.class);
 	}
 
 	/**
 	 * Returns the OBJ model manager, or null if unavailable.
 	 */
 	public static @Nullable ObjModelManager getObjModelManager() {
-		return MANAGERS.requireOrNull(ManagerKey.OBJ_MODEL, ObjModelManager.class);
+		return MANAGERS.requireOrNull(ObjModelManager.class);
 	}
 
 	/**
@@ -162,35 +175,35 @@ public final class Client {
 	}
 
 	public static @Nullable ItemCommandManager getItemCommandManager() {
-		return MANAGERS.requireOrNull(ManagerKey.ITEM_COMMAND, ItemCommandManager.class);
+		return MANAGERS.requireOrNull(ItemCommandManager.class);
 	}
 
 	/**
 	 * Returns the waypoint renderer, or null if unavailable.
 	 */
 	public static @Nullable ClientWaypointManager getWaypointRenderer() {
-		return MANAGERS.requireOrNull(ManagerKey.CLIENT_WAYPOINT, ClientWaypointManager.class);
+		return MANAGERS.requireOrNull(ClientWaypointManager.class);
 	}
 
 	/**
 	 * Returns the client area manager, or null if unavailable.
 	 */
 	public static @Nullable ClientAreaManager getAreaManager() {
-		return MANAGERS.requireOrNull(ManagerKey.CLIENT_AREA, ClientAreaManager.class);
+		return MANAGERS.requireOrNull(ClientAreaManager.class);
 	}
 
 	/**
 	 * Returns the client cutscene manager, or null if unavailable.
 	 */
 	public static @Nullable ClientCutsceneManager getCutsceneManager() {
-		return MANAGERS.requireOrNull(ManagerKey.CLIENT_CUTSCENE, ClientCutsceneManager.class);
+		return MANAGERS.requireOrNull(ClientCutsceneManager.class);
 	}
 
 	/**
 	 * Returns the post-effect manager, or null if unavailable.
 	 */
 	public static @Nullable PostEffectManager getPostEffectManager() {
-		return MANAGERS.requireOrNull(ManagerKey.POST_EFFECT, PostEffectManager.class);
+		return MANAGERS.requireOrNull(PostEffectManager.class);
 	}
 
 	/**
@@ -211,7 +224,7 @@ public final class Client {
 	 * Returns the client dialogue manager, or null if unavailable.
 	 */
 	public static @Nullable ClientDialogueManager getDialogueManager() {
-		return MANAGERS.requireOrNull(ManagerKey.CLIENT_DIALOGUE, ClientDialogueManager.class);
+		return MANAGERS.requireOrNull(ClientDialogueManager.class);
 	}
 
 	/**
@@ -225,18 +238,18 @@ public final class Client {
 	 * Returns the hotkey manager, or null if unavailable.
 	 */
 	public static @Nullable HotKeyManager getHotKeyManager() {
-		return MANAGERS.requireOrNull(ManagerKey.HOTKEY, HotKeyManager.class);
+		return MANAGERS.requireOrNull(HotKeyManager.class);
 	}
 
 	/**
 	 * Returns the tooltip manager, or null if unavailable.
 	 */
 	public static @Nullable TooltipManager getTooltipManager() {
-		return MANAGERS.requireOrNull(ManagerKey.TOOLTIP, TooltipManager.class);
+		return MANAGERS.requireOrNull(TooltipManager.class);
 	}
 
 	public static @Nullable SkyboxManager getSkyboxManager() {
-		return MANAGERS.requireOrNull(ManagerKey.SKYBOX, SkyboxManager.class);
+		return MANAGERS.requireOrNull(SkyboxManager.class);
 	}
 
 	/**

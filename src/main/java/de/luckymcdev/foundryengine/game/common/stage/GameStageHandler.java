@@ -9,8 +9,7 @@ import de.luckymcdev.foundryengine.game.common.stage.addon.builtin.ItemStages;
 import de.luckymcdev.foundryengine.game.common.stage.addon.builtin.LootStages;
 import de.luckymcdev.foundryengine.game.common.stage.addon.builtin.MobStages;
 import de.luckymcdev.foundryengine.game.common.stage.addon.builtin.RecipeStages;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
-import de.luckymcdev.foundryengine.manager.api.ServerTickable;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
@@ -40,7 +39,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-public class GameStageHandler implements EngineManager, ServerTickable {
+public class GameStageHandler implements EngineManager {
 	public static final Codec<Set<Identifier>> IDENTIFIER_SET_CODEC = Identifier.CODEC.listOf().xmap(
 		HashSet::new,
 		ArrayList::new
@@ -222,7 +221,6 @@ public class GameStageHandler implements EngineManager, ServerTickable {
 		PENDING_STAGES.add(new AbstractMap.SimpleEntry<>(condition, stage));
 	}
 
-	@Override
 	public void onServerTick(ServerTickEvent.Post event) {
 		if (PENDING_STAGES.isEmpty()) {
 			return;

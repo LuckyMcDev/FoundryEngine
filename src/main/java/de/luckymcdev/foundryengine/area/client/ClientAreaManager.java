@@ -1,11 +1,12 @@
 package de.luckymcdev.foundryengine.area.client;
 
 import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.area.client.module.AreaRenderModule;
 import de.luckymcdev.foundryengine.area.common.AABBArea;
 import de.luckymcdev.foundryengine.area.common.Area;
 import de.luckymcdev.foundryengine.gizmo.client.WorldGizmo;
-import de.luckymcdev.foundryengine.manager.api.Render;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -16,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-public class ClientAreaManager implements Render {
+public class ClientAreaManager implements EngineManager {
 	private final double HANDLE_SIZE = 0.125;
 
 	public @Nullable Area selectedCornerArea;
@@ -100,13 +101,15 @@ public class ClientAreaManager implements Render {
 	//?}
 
 	//? if >=26.2 {
-	/*@Override
-	public void render(RenderLevelStageEvent.AfterLevel event, net.minecraft.client.renderer.SubmitNodeStorage submitNodes) {
-		renderAreaModules(event, submitNodes);
+	/*
+	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+		var submitNodes = Client.getSubmitNodeStorage();
+		if (submitNodes != null) {
+			renderAreaModules(event, submitNodes);
+		}
 	}*/
 	//?} else {
-	@Override
-	public void render(RenderLevelStageEvent.AfterLevel event) {
+	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		renderAreaModules(event);
 	}
 	//?}

@@ -7,7 +7,7 @@ import de.luckymcdev.foundryengine.bundle.common.modcompat.BundleModContainer;
 import de.luckymcdev.foundryengine.bundle.common.modcompat.BundleModFile;
 import de.luckymcdev.foundryengine.bundle.common.modcompat.BundleModFileInfo;
 import de.luckymcdev.foundryengine.bundle.common.modcompat.BundleModInfo;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.script.common.ScriptManager;
 import de.luckymcdev.foundryengine.util.common.ErrorHandler;
 import net.minecraft.commands.CommandBuildContext;
@@ -20,8 +20,12 @@ import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.ModLoadingIssue;
 import net.neoforged.fml.config.ConfigTracker;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLConstructModEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.codehaus.groovy.control.messages.SyntaxErrorMessage;
 import org.jspecify.annotations.Nullable;
@@ -82,6 +86,30 @@ public class BundleManager implements EngineManager {
 
 	public void setServer(@Nullable MinecraftServer server) {
 		this.server = server;
+	}
+
+	public void onConstruct(FMLConstructModEvent event) {
+		try {
+			discover(EnginePaths.BUNDLES);
+			loadCommonScripts();
+			refreshModList();
+			reportScriptErrors();
+		} catch (IOException e) {
+			LOGGER.error("Error while loading bundles", e);
+		}
+	}
+
+	public void onServerAboutToStart(ServerAboutToStartEvent event) {
+		setServer(event.getServer());
+	}
+
+	public void onServerStarting(ServerStartingEvent event) {
+		loadServerScripts();
+		reportScriptErrors();
+	}
+
+	public void onServerStopping(ServerStoppingEvent event) {
+		setServer(null);
 	}
 
 	/**

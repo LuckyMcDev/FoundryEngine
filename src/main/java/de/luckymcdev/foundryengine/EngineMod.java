@@ -1,6 +1,13 @@
 package de.luckymcdev.foundryengine;
 
 import com.mojang.logging.LogUtils;
+import de.luckymcdev.foundryengine.bundle.common.BundleManager;
+import de.luckymcdev.foundryengine.game.common.GameManager;
+import de.luckymcdev.foundryengine.network.common.NetworkManager;
+import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
+import de.luckymcdev.foundryengine.script.common.ScriptManager;
+import de.luckymcdev.foundryengine.script.common.definition.ScriptEnv;
+import de.luckymcdev.foundryengine.service.common.EngineServiceManager;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
 import de.luckymcdev.foundryengine.command.server.FoundryCommands;
 import de.luckymcdev.foundryengine.config.Config;
@@ -22,16 +29,9 @@ import de.luckymcdev.foundryengine.event.common.StageEvents;
 import de.luckymcdev.foundryengine.event.common.modification.BlockModificationEvent;
 import de.luckymcdev.foundryengine.event.common.modification.ItemModificationEvent;
 import de.luckymcdev.foundryengine.event.common.registry.RegistryEvent;
-import de.luckymcdev.foundryengine.manager.api.LevelTickable;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
-import de.luckymcdev.foundryengine.manager.api.PlayerLifecycle;
-import de.luckymcdev.foundryengine.manager.api.ServerTickable;
-import de.luckymcdev.foundryengine.network.common.packet.CustomDataPacket;
-import de.luckymcdev.foundryengine.network.common.packet.sync.SavedDataSyncPacket;
 import de.luckymcdev.foundryengine.registry.common.RegistryCollector;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -40,18 +40,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.CrashReportCallables;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeVersion;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.artifact.versioning.ArtifactVersion;
@@ -76,12 +69,17 @@ public class EngineMod {
 		EngineMod.modBus = modBus;
 		EngineMod.modVersion = modContainer.getModInfo().getVersion();
 
+		var network = Common.getManagers().register(new NetworkManager());
+		var savedData = Common.getManagers().register(new SavedDataManager(network));
+		Common.getManagers().register(new EngineServiceManager());
+		Common.getManagers().register(new ScriptManager(java.util.EnumSet.allOf(ScriptEnv.class)));
+
 		ClientEvents.Internal.registerModBus(modBus);
 
 		registerInternalEvents();
 
-		modBus.addListener(this::onCommonSetup);
-		modBus.addListener(this::onRegisterPayloadHandlers);
+		modBus.addListener(network::onCommonSetup);
+		modBus.addListener(network::handleRegistration);
 		modBus.addListener(EventPriority.LOWEST, this::onLoadComplete);
 		modBus.addListener(this::onItemModification);
 		modBus.addListener(this::onEngineRegister);
@@ -89,12 +87,10 @@ public class EngineMod {
 		modBus.addListener(Config::onReload);
 
 		BUS.addListener(this::onRegisterCommands);
-		BUS.addListener(this::onServerStarted);
-		BUS.addListener(this::onServerStopping);
-		BUS.addListener(this::onPlayerChangedDimension);
-		BUS.addListener(this::dispatchServerTick);
-		BUS.addListener(this::dispatchLevelTick);
-		BUS.addListener(this::dispatchPlayerLogout);
+		BUS.addListener(savedData::onServerStarted);
+		BUS.addListener(savedData::onServerTick);
+		BUS.addListener(savedData::onServerStopping);
+		BUS.addListener(savedData::onPlayerChangedDimension);
 
 		registerCrashReportCallables();
 
@@ -144,12 +140,6 @@ public class EngineMod {
 		SlotEvents.Internal.register(BUS);
 	}
 
-	private void onCommonSetup(FMLCommonSetupEvent event) {
-		var network = Common.getNetworkManager();
-		network.register(SavedDataSyncPacket.DEFINITION);
-		network.register(CustomDataPacket.DEFINITION);
-	}
-
 	private void onEngineRegister(RegisterEvent event) {
 		if (modBus == null) {
 			return;
@@ -161,13 +151,9 @@ public class EngineMod {
 		BundleEvents.Internal.postRegistry(registryEvent);
 	}
 
-	private void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
-		Common.getNetworkManager().handleRegistration(event);
-	}
-
 	private void registerCrashReportCallables() {
 		CrashReportCallables.registerCrashCallable("FoundryEngine Bundles", () -> {
-			if (!Common.getManagers().has(ManagerKey.BUNDLE)) {
+			if (!Common.getManagers().has(BundleManager.class)) {
 				return "Disabled";
 			}
 			var bundles = Common.getBundleManager().getBundles();
@@ -184,11 +170,11 @@ public class EngineMod {
 				sb.append('\n');
 			}
 			return sb.toString().stripTrailing();
-		}, () -> Common.getManagers().has(ManagerKey.BUNDLE)
+		}, () -> Common.getManagers().has(BundleManager.class)
 			&& Common.getBundleManager().anyBundles());
 
 		CrashReportCallables.registerCrashCallable("FoundryEngine Game Sessions", () -> {
-			if (!Common.getManagers().has(ManagerKey.GAME)) {
+			if (!Common.getManagers().has(GameManager.class)) {
 				return "Disabled";
 			}
 			var sessions = Common.getGameManager().getAllSessions();
@@ -200,7 +186,7 @@ public class EngineMod {
 				sb.append("\t\t- ").append(session.id()).append('\n');
 			}
 			return sb.toString().stripTrailing();
-		}, () -> Common.getManagers().has(ManagerKey.GAME)
+		}, () -> Common.getManagers().has(GameManager.class)
 			&& Common.getGameManager().anySession());
 	}
 
@@ -231,37 +217,4 @@ public class EngineMod {
 		FoundryCommands.registerAll(event.getDispatcher(), event.getBuildContext());
 	}
 
-	private void onServerStarted(ServerStartedEvent event) {
-		Common.getSavedDataManager().syncToAll();
-	}
-
-	private void onServerStopping(ServerStoppingEvent event) {
-		Common.getSavedDataManager().save();
-	}
-
-	private void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-		if (event.getEntity() instanceof ServerPlayer) {
-			Common.getSavedDataManager().syncToAll();
-		}
-	}
-
-	private void dispatchServerTick(ServerTickEvent.Post event) {
-		for (ServerTickable manager : Common.getManagers().getAll(ServerTickable.class)) {
-			manager.onServerTick(event);
-		}
-	}
-
-	private void dispatchLevelTick(LevelTickEvent.Post event) {
-		for (LevelTickable manager : Common.getManagers().getAll(LevelTickable.class)) {
-			manager.onLevelTick(event);
-		}
-	}
-
-	private void dispatchPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
-			for (PlayerLifecycle manager : Common.getManagers().getAll(PlayerLifecycle.class)) {
-				manager.onPlayerDisconnect(player);
-			}
-		}
-	}
 }

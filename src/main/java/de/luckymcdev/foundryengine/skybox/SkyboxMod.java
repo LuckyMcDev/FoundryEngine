@@ -2,7 +2,6 @@ package de.luckymcdev.foundryengine.skybox;
 
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.skybox.client.SkyboxManager;
 import de.luckymcdev.foundryengine.skybox.client.SkyboxType;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
@@ -34,7 +33,7 @@ public class SkyboxMod implements EngineModPart {
 		this.wire(modBus);
 
 		this.skyboxManager = new SkyboxManager();
-		Client.getManagers().register(ManagerKey.SKYBOX, this.skyboxManager);
+		Client.getManagers().register(this.skyboxManager);
 		NeoForge.EVENT_BUS.addListener(this.skyboxManager::onExtract);
 
 		modBus.addListener(this::registerCustomEnvironmentEffect);
@@ -47,7 +46,7 @@ public class SkyboxMod implements EngineModPart {
 
 	@Override
 	public void onClientSetup(FMLClientSetupEvent event) {
-		SkyboxManager mgr = Client.getManagers().requireOrNull(ManagerKey.SKYBOX, SkyboxManager.class);
+		SkyboxManager mgr = Client.getManagers().requireOrNull(SkyboxManager.class);
 		assert mgr != null;
 		//mgr.enable(Level.OVERWORLD, SkyboxType.SHADER);
 	}

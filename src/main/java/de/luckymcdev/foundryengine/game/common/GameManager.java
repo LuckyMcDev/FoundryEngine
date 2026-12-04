@@ -1,18 +1,21 @@
 package de.luckymcdev.foundryengine.game.common;
 
 import com.mojang.logging.LogUtils;
+import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EnginePaths;
 import de.luckymcdev.foundryengine.bundle.common.Bundle;
 import de.luckymcdev.foundryengine.bundle.common.BundleLifecycleListener;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
-import de.luckymcdev.foundryengine.manager.api.LevelTickable;
-import de.luckymcdev.foundryengine.manager.api.ServerTickable;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
+import de.luckymcdev.foundryengine.mixin.MinecraftServerAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -37,7 +40,7 @@ import java.util.function.Consumer;
  * a session's data only exists once it has been bound to a world (see
  * {@link GameSession#load(String, Path)} / {@link GameSession#save(String, Path)}).
  */
-public class GameManager implements BundleLifecycleListener, EngineManager, ServerTickable, LevelTickable {
+public class GameManager implements BundleLifecycleListener, EngineManager {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private final Map<String, Map<Identifier, GameSession>> worlds = new ConcurrentHashMap<>();
 	private final Map<String, Path> worldDataPaths = new ConcurrentHashMap<>();
@@ -67,7 +70,21 @@ public class GameManager implements BundleLifecycleListener, EngineManager, Serv
 		tickedServerSessions.clear();
 	}
 
-	@Override
+	public void onServerStarted(ServerStartedEvent event) {
+		var server = event.getServer();
+		String worldName = server.getWorldData().getLevelName();
+		LevelStorageSource.LevelStorageAccess access =
+			((MinecraftServerAccess) server).getStorageSource();
+		setWorldDataPath(worldName,
+			access.getLevelDirectory().path().resolve("foundryengine").resolve("game"));
+		autoStartAll(worldName);
+		Common.getSavedDataManager().syncToAll();
+	}
+
+	public void onServerStopping(ServerStoppingEvent event) {
+		stopAll();
+	}
+
 	public void onServerTick(ServerTickEvent.Post event) {
 		beginServerTick();
 		for (ServerLevel level : event.getServer().getAllLevels()) {
@@ -76,7 +93,6 @@ public class GameManager implements BundleLifecycleListener, EngineManager, Serv
 		}
 	}
 
-	@Override
 	public void onLevelTick(LevelTickEvent.Post event) {
 		forEachActiveSession(event.getLevel(), tickedCommonSessions,
 			session -> session.onCommonTick(event.getLevel()));

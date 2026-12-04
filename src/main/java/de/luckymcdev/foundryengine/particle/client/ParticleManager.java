@@ -1,13 +1,23 @@
 package de.luckymcdev.foundryengine.particle.client;
 
 import de.luckymcdev.foundryengine.builder.common.particle.ParticleBuilder;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.event.client.registry.RegistryEventClient;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import org.joml.Vector3d;
 
 public class ParticleManager implements EngineManager {
+
+	public void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
+		var collector = Common.getRegistryCollector();
+		if (collector != null) {
+			RegistryEventClient.registerParticleProviders(event, collector);
+		}
+	}
 
 	/**
 	 * Spawns a particle at the position provided by the first keyframe of the position data.

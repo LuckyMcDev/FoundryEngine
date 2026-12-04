@@ -10,7 +10,6 @@ import de.luckymcdev.foundryengine.cutscene.common.util.ServerScreenEffectManage
 import de.luckymcdev.foundryengine.editor.EditorMod;
 import de.luckymcdev.foundryengine.editor.client.panel.cutscene.CutscenePanel;
 import de.luckymcdev.foundryengine.editor.client.panel.cutscene.CutsceneTimelinePanel;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutsceneCommandPacket;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
 import de.luckymcdev.foundryengine.network.common.packet.editor.LinearizeCutscenePacket;
@@ -18,15 +17,12 @@ import de.luckymcdev.foundryengine.network.common.packet.sync.ScreenEffectPacket
 import de.luckymcdev.foundryengine.post.PostProcessingMod;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @Mod(CutsceneMod.MODID)
 public final class CutsceneMod implements EngineModPart {
@@ -38,26 +34,23 @@ public final class CutsceneMod implements EngineModPart {
 			return;
 		}
 		this.wire(modBus);
-		Common.getManagers().register(ManagerKey.CUTSCENE,
-			new CutsceneManager(Common.getSavedDataManager()));
-		Common.getManagers().register(ManagerKey.CUTSCENE_SESSION,
-			new CutsceneSessionManager());
+		Common.getManagers().register(new CutsceneManager(Common.getSavedDataManager()));
+		var sessionManager = Common.getManagers().register(new CutsceneSessionManager());
+		var screenEffectManager = Common.getManagers().register(new ServerScreenEffectManager());
 		if (FMLEnvironment.getDist().isClient()) {
-			Client.getManagers().register(ManagerKey.CLIENT_CUTSCENE, new ClientCutsceneManager());
+			var clientManager = Client.getManagers().register(new ClientCutsceneManager());
+			bus().addListener(clientManager::onClientTick);
+			bus().addListener(clientManager::onRenderAfterLevel);
 		}
 		var b = bus();
-		b.addListener((ServerTickEvent.Post event) -> ServerScreenEffectManager.tick());
-		b.addListener(this::onPlayerDisconnectForEffects);
+		b.addListener(sessionManager::onServerTick);
+		b.addListener(sessionManager::onPlayerLoggedOut);
+		b.addListener(screenEffectManager::onServerTick);
+		b.addListener(screenEffectManager::onPlayerLoggedOut);
 	}
 
 	public static boolean isEnabled() {
 		return MODULE.ENABLED.get();
-	}
-
-	private void onPlayerDisconnectForEffects(PlayerEvent.PlayerLoggedOutEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
-			ServerScreenEffectManager.onPlayerDisconnect(player);
-		}
 	}
 
 	@Override

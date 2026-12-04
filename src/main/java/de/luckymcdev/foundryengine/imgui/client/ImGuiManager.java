@@ -5,7 +5,7 @@ import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.config.ClientConfig;
 import de.luckymcdev.foundryengine.editor.client.style.ImTheme;
 import de.luckymcdev.foundryengine.editor.client.style.ImThemes;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.mixin.MinecraftMixin;
 import imgui.ImGui;
 import imgui.ImGuiIO;

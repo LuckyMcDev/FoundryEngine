@@ -7,7 +7,7 @@ import de.luckymcdev.foundryengine.dialogue.common.DialogueNode;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueSession;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueTree;
 import de.luckymcdev.foundryengine.dialogue.common.display.IDialogueDisplay;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;

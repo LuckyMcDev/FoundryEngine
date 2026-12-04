@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.network.common.packet.sync;
 
 import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.manager.api.Persistable;
+import de.luckymcdev.foundryengine.manager.common.Persistable;
 import de.luckymcdev.foundryengine.network.common.AbstractPacket;
 import de.luckymcdev.foundryengine.network.common.PacketBounds;
 import net.minecraft.nbt.CompoundTag;

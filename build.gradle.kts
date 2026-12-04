@@ -6,6 +6,7 @@ plugins {
     id("neoforge-mutex")
     id("maven-publish")
     id("me.modmuss50.mod-publish-plugin")
+	id("dev.mixinmcp.decompile") version "1.3.0"
 	id("dev.kikugie.fletching-table.neoforge") version "0.1.0-alpha.22"
 }
 

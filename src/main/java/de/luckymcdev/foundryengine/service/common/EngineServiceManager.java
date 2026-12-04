@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.service.common;
 
 import de.luckymcdev.foundryengine.EnginePaths;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 
 import java.util.HashMap;
 import java.util.Map;

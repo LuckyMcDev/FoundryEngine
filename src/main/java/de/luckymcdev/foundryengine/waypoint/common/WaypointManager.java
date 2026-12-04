@@ -1,8 +1,9 @@
 package de.luckymcdev.foundryengine.waypoint.common;
 
-import de.luckymcdev.foundryengine.manager.api.Persistable;
-import de.luckymcdev.foundryengine.manager.api.Synced;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.Persistable;
 import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
+import de.luckymcdev.foundryengine.savedata.common.SaveSection;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,8 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class WaypointManager implements Persistable, Synced {
-	public static final String SAVE_SECTION = "waypoints";
+public class WaypointManager implements EngineManager, Persistable {
+	public static final SaveSection SAVE_SECTION = new SaveSection("waypoints");
 	private final SavedDataManager savedDataManager;
 	private final Map<ResourceKey<Level>, List<Waypoint>> waypointsByDimension = new HashMap<>();
 
@@ -110,7 +111,7 @@ public class WaypointManager implements Persistable, Synced {
 	}
 
 	@Override
-	public String saveSection() {
+	public SaveSection saveSection() {
 		return SAVE_SECTION;
 	}
 

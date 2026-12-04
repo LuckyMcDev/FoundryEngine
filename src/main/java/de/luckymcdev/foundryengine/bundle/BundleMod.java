@@ -5,6 +5,7 @@ import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EnginePaths;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.data.common.gen.BundleDataGenerator;
+import de.luckymcdev.foundryengine.bundle.common.BundleManager;
 import de.luckymcdev.foundryengine.event.common.BundleEvents;
 import de.luckymcdev.foundryengine.network.common.packet.BundleHashPacket;
 import de.luckymcdev.foundryengine.pack.server.DynamicPackRepository;
@@ -24,8 +25,6 @@ import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -48,16 +47,18 @@ public final class BundleMod implements EngineModPart {
 		}
 		BundleEvents.Internal.register(bus());
 		this.wire(modBus);
+		var bundleManager = Common.getManagers().register(new BundleManager(modBus));
+		modBus.addListener(bundleManager::onConstruct);
 		var b = bus();
 
 		modBus.addListener(this::onPostInit);
 		modBus.addListener(this::onAddPackFinders);
 
-		b.addListener(this::onServerAboutToStart);
+		b.addListener(bundleManager::onServerAboutToStart);
 		b.addListener(this::onAddReloadListeners);
 		b.addListener(this::onPlayerLoggedIn);
-		b.addListener(this::onServerStarting);
-		b.addListener(this::onServerStopping);
+		b.addListener(bundleManager::onServerStarting);
+		b.addListener(bundleManager::onServerStopping);
 
 	}
 
@@ -67,14 +68,6 @@ public final class BundleMod implements EngineModPart {
 
 	@Override
 	public void onConstruct(FMLConstructModEvent event) {
-		try {
-			Common.getBundleManager().discover(EnginePaths.BUNDLES);
-			Common.getBundleManager().loadCommonScripts();
-			Common.getBundleManager().refreshModList();
-			Common.getBundleManager().reportScriptErrors();
-		} catch (IOException e) {
-			LOGGER.error("Error while loading bundles", e);
-		}
 		extractGradleTemplates();
 	}
 
@@ -129,20 +122,7 @@ public final class BundleMod implements EngineModPart {
 		event.addRepositorySource(generated);
 	}
 
-	private void onServerAboutToStart(ServerAboutToStartEvent event) {
-		Common.getBundleManager().setServer(event.getServer());
-	}
-
 	private void onAddReloadListeners(AddServerReloadListenersEvent event) {
-	}
-
-	private void onServerStarting(ServerStartingEvent event) {
-		Common.getBundleManager().loadServerScripts();
-		Common.getBundleManager().reportScriptErrors();
-	}
-
-	private void onServerStopping(ServerStoppingEvent event) {
-		Common.getBundleManager().setServer(null);
 	}
 
 	private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {

@@ -2,8 +2,10 @@ package de.luckymcdev.foundryengine.imgui.client.hotkey;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
-import de.luckymcdev.foundryengine.manager.api.Persistable;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.Persistable;
 import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
+import de.luckymcdev.foundryengine.savedata.common.SaveSection;
 import de.luckymcdev.foundryengine.util.client.ImGuiGLFWKeyThing;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,8 +16,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HotKeyManager implements Persistable {
-	public static final String SAVE_SECTION = "hotkeys";
+public class HotKeyManager implements EngineManager, Persistable {
+	public static final SaveSection SAVE_SECTION = new SaveSection("hotkeys");
 	private final ImHotKey imHotKey = new ImHotKey();
 	private final ImHotKey execImHotKey = new ImHotKey();
 	private final List<RegisteredHotKey> registry = new ArrayList<>();
@@ -94,7 +96,7 @@ public class HotKeyManager implements Persistable {
 	}
 
 	@Override
-	public String saveSection() {
+	public SaveSection saveSection() {
 		return SAVE_SECTION;
 	}
 

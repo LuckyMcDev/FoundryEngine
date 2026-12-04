@@ -30,7 +30,6 @@ import de.luckymcdev.foundryengine.editor.client.popup.test.TestPopUp;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.ImGuiManager;
 import de.luckymcdev.foundryengine.imgui.client.hotkey.HotKeyManager;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.network.common.packet.editor.GiveItemPacket;
 import de.luckymcdev.foundryengine.network.common.packet.explorer.ClientBoundExplorerPacket;
 import de.luckymcdev.foundryengine.network.common.packet.explorer.ServerBoundExplorerPacket;
@@ -71,10 +70,12 @@ public final class EditorMod implements EngineModPart {
 			return;
 		}
 		this.wire(modBus);
-		Client.getManagers().register(ManagerKey.IMGUI, new ImGuiManager());
-		Client.getManagers().register(ManagerKey.EDITOR, new EditorManager());
-		Client.getManagers().register(ManagerKey.HOTKEY, new HotKeyManager());
+		Client.getManagers().register(new ImGuiManager());
+		var editorManager = Client.getManagers().register(new EditorManager());
+		Client.getManagers().register(new HotKeyManager());
 		var b = bus();
+		b.addListener(editorManager::onRenderAfterLevel);
+		b.addListener(editorManager::onClientTickPost);
 		modBus.addListener(this::onRegisterKeyMapping);
 		modBus.addListener(this::onRegisterGuiLayers);
 		modBus.addListener(this::addClientReloadListener);
@@ -187,7 +188,6 @@ public final class EditorMod implements EngineModPart {
 	}
 
 	private void onClientTickPost(ClientTickEvent.Post event) {
-		Client.getEditorManager().handleTick();
 		Client.getEditorController().clientTick();
 	}
 

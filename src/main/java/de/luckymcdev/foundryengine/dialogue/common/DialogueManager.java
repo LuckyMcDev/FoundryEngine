@@ -1,16 +1,17 @@
 package de.luckymcdev.foundryengine.dialogue.common;
 
 import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.manager.api.Persistable;
-import de.luckymcdev.foundryengine.manager.api.PlayerLifecycle;
-import de.luckymcdev.foundryengine.manager.api.Synced;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.Persistable;
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.ClientboundDialoguePacket;
 import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
+import de.luckymcdev.foundryengine.savedata.common.SaveSection;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Collection;
@@ -21,8 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public class DialogueManager implements Persistable, Synced, PlayerLifecycle {
-	public static final String SAVE_SECTION = "dialogue";
+public class DialogueManager implements EngineManager, Persistable {
+	public static final SaveSection SAVE_SECTION = new SaveSection("dialogue");
 	private final SavedDataManager savedDataManager;
 	private final Map<Identifier, DialogueTree> trees = new LinkedHashMap<>();
 	private final Map<UUID, DialogueSession> sessions = new HashMap<>();
@@ -169,8 +170,10 @@ public class DialogueManager implements Persistable, Synced, PlayerLifecycle {
 		PacketDistributor.sendToPlayer(player, ClientboundDialoguePacket.ended(session.getTreeId()));
 	}
 
-	public void onPlayerDisconnect(ServerPlayer player) {
-		endDialogue(player);
+	public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+		if (event.getEntity() instanceof ServerPlayer player) {
+			endDialogue(player);
+		}
 	}
 
 	public void clearSessions() {
@@ -182,7 +185,7 @@ public class DialogueManager implements Persistable, Synced, PlayerLifecycle {
 	}
 
 	@Override
-	public String saveSection() {
+	public SaveSection saveSection() {
 		return SAVE_SECTION;
 	}
 

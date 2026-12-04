@@ -4,9 +4,10 @@ import com.mojang.logging.LogUtils;
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.editor.client.popup.PopUp;
-import de.luckymcdev.foundryengine.manager.api.Render;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -17,7 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class EditorManager implements Render {
+public class EditorManager implements EngineManager {
 	private static final Logger LOGGER = LogUtils.getLogger();
 
 	private final Map<Identifier, Panel> panels = new HashMap<>();
@@ -147,6 +148,10 @@ public class EditorManager implements Render {
 		}
 	}
 
+	public void onClientTickPost(ClientTickEvent.Post event) {
+		handleTick();
+	}
+
 	public void handleRender() {
 		List<Panel> toClose = new ArrayList<>();
 
@@ -164,13 +169,12 @@ public class EditorManager implements Render {
 	}
 
 	//? if >=26.2 {
-	/*@Override
-	public void render(RenderLevelStageEvent.AfterLevel event, net.minecraft.client.renderer.SubmitNodeStorage submitNodes) {
+	/*
+	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		Client.getEditorController().renderFeatures();
 	}*/
 	//?} else {
-	@Override
-	public void render(RenderLevelStageEvent.AfterLevel event) {
+	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		Client.getEditorController().renderFeatures();
 	}
 	//?}

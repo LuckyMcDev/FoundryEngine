@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.tooltip.client;
 
 import com.mojang.serialization.DynamicOps;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.util.common.ChatIcons;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -28,7 +28,7 @@ import java.util.List;
 
 public class TooltipManager implements EngineManager {
 
-	public void handleItemTooltip(ItemTooltipEvent event) {
+	public void onItemTooltip(ItemTooltipEvent event) {
 		var mc = Minecraft.getInstance();
 
 		if (mc.level == null) {

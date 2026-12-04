@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.command.client;
 
 import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
@@ -17,27 +17,27 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ItemCommandManager implements EngineManager {
-	private static final Map<ItemStack, ItemCommand> ITEM_COMMANDS = new HashMap<>();
+	private final Map<ItemStack, ItemCommand> itemCommands = new HashMap<>();
 
 	public void register(ItemCommand command) {
-		if (ITEM_COMMANDS.containsKey(command.stack())) {
-			ITEM_COMMANDS.remove(command.stack());
-			ITEM_COMMANDS.put(command.stack(), command);
+		if (itemCommands.containsKey(command.stack())) {
+			itemCommands.remove(command.stack());
+			itemCommands.put(command.stack(), command);
 		} else {
-			ITEM_COMMANDS.put(command.stack(), command);
+			itemCommands.put(command.stack(), command);
 		}
 	}
 
 	public void remove(ItemStack stack) {
-		ITEM_COMMANDS.remove(stack);
+		itemCommands.remove(stack);
 	}
 
-	public void handleRightClick(PlayerInteractEvent.RightClickItem event) {
+	public void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
 		if (event.getSide() != LogicalSide.CLIENT) {
 			return;
 		}
 		ItemStack used = event.getItemStack();
-		for (ItemCommand command : ITEM_COMMANDS.values()) {
+		for (ItemCommand command : itemCommands.values()) {
 			if (command.matches(used)) {
 				command.execute((LocalPlayer) event.getEntity());
 				return;
@@ -45,9 +45,9 @@ public class ItemCommandManager implements EngineManager {
 		}
 	}
 
-	public void handleItemTooltip(ItemTooltipEvent event) {
+	public void onItemTooltip(ItemTooltipEvent event) {
 		ItemStack hovered = event.getItemStack();
-		for (ItemCommand command : ITEM_COMMANDS.values()) {
+		for (ItemCommand command : itemCommands.values()) {
 			if (command.matches(hovered)) {
 				event.getToolTip().add(
 					Component.literal("Executes Command: " + command.command()).withStyle(ChatFormatting.GRAY)

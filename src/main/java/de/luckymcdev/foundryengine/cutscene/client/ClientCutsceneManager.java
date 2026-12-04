@@ -5,8 +5,7 @@ import de.luckymcdev.foundryengine.cutscene.common.model.CommandAttachment;
 import de.luckymcdev.foundryengine.cutscene.common.model.Cutscene;
 import de.luckymcdev.foundryengine.cutscene.common.model.EffectAttachment;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
-import de.luckymcdev.foundryengine.manager.api.ClientTickable;
-import de.luckymcdev.foundryengine.manager.api.Render;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutsceneCommandPacket;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
 import de.luckymcdev.foundryengine.post.PostProcessingMod;
@@ -26,9 +25,9 @@ import java.util.UUID;
 /**
  * Client-side cutscene playback manager.
  * <p>
- * Owned by {@link Client} as a singleton instance (not static state).
+ * Registered as an instance by the cutscene module's client initialization.
  */
-public class ClientCutsceneManager implements Render, ClientTickable {
+public class ClientCutsceneManager implements EngineManager {
 	/**
 	 * Maximum distance in blocks from the player for cutscene camera override to be active.
 	 */
@@ -50,8 +49,7 @@ public class ClientCutsceneManager implements Render, ClientTickable {
 	private Cutscene previewCutscene = null;
 	private float previewT = 0.0f;
 
-	@Override
-	public void onClientTick(ClientTickEvent.Pre event) {
+	public void onClientTick(ClientTickEvent.Post event) {
 		Minecraft mc = Minecraft.getInstance();
 
 		if (mc.level == null || mc.player == null) {
@@ -145,14 +143,12 @@ public class ClientCutsceneManager implements Render, ClientTickable {
 	}
 
 	//? if >=26.2 {
-	/*@Override
-	public void render(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterLevel event,
-					   net.minecraft.client.renderer.SubmitNodeStorage submitNodes) {
+	/*
+	public void onRenderAfterLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterLevel event) {
 		renderTick();
 	}*/
 	//?} else {
-	@Override
-	public void render(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterLevel event) {
+	public void onRenderAfterLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterLevel event) {
 		renderTick();
 	}
 	//?}

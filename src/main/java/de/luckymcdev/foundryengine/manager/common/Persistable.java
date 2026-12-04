@@ -1,10 +1,11 @@
-package de.luckymcdev.foundryengine.manager.api;
+package de.luckymcdev.foundryengine.manager.common;
 
 import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
+import de.luckymcdev.foundryengine.savedata.common.SaveSection;
 import net.minecraft.nbt.CompoundTag;
 
-public interface Persistable extends EngineManager {
-	String saveSection();
+public interface Persistable {
+	SaveSection saveSection();
 
 	default SavedDataManager.Scope saveScope() {
 		return SavedDataManager.Scope.WORLD;

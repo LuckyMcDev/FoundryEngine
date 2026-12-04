@@ -2,9 +2,12 @@ package de.luckymcdev.foundryengine.network.common;
 
 import com.mojang.logging.LogUtils;
 import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
+import de.luckymcdev.foundryengine.network.common.packet.CustomDataPacket;
+import de.luckymcdev.foundryengine.network.common.packet.sync.SavedDataSyncPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -22,6 +25,11 @@ public class NetworkManager implements EngineManager {
 
 	private final Map<Identifier, AbstractPacket.Definition<?>> registry = new HashMap<>();
 	private final List<AbstractPacket.Definition<?>> registrationQueue = new ArrayList<>();
+
+	public void onCommonSetup(FMLCommonSetupEvent event) {
+		register(SavedDataSyncPacket.DEFINITION);
+		register(CustomDataPacket.DEFINITION);
+	}
 
 	public <T extends AbstractPacket<T>> void register(AbstractPacket.Definition<T> definition) {
 		registry.put(definition.type().id(), definition);

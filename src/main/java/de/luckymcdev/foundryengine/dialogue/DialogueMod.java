@@ -10,7 +10,6 @@ import de.luckymcdev.foundryengine.dialogue.common.DialogueSession;
 import de.luckymcdev.foundryengine.editor.EditorMod;
 import de.luckymcdev.foundryengine.editor.client.panel.editor.DialogueEditorPanel;
 import de.luckymcdev.foundryengine.event.common.DialogueEvents;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.ClientboundDialoguePacket;
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.DialogueSavePacket;
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.ServerboundDialoguePacket;
@@ -34,11 +33,12 @@ public final class DialogueMod implements EngineModPart {
 		}
 		DialogueEvents.Internal.register(bus());
 		this.wire(modBus);
-		Common.getManagers().register(ManagerKey.DIALOGUE, new DialogueManager(Common.getSavedDataManager()));
+		var dialogueManager = Common.getManagers().register(new DialogueManager(Common.getSavedDataManager()));
 		if (FMLEnvironment.getDist().isClient()) {
-			Client.getManagers().register(ManagerKey.CLIENT_DIALOGUE, new ClientDialogueManager());
+			Client.getManagers().register(new ClientDialogueManager());
 		}
 		var b = bus();
+		b.addListener(dialogueManager::onPlayerLoggedOut);
 	}
 
 	public static boolean isEnabled() {

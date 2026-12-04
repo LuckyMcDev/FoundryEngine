@@ -2,19 +2,20 @@ package de.luckymcdev.foundryengine.savedata.common;
 
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EnginePaths;
-import de.luckymcdev.foundryengine.manager.api.EngineManager;
-import de.luckymcdev.foundryengine.manager.api.Persistable;
+import de.luckymcdev.foundryengine.manager.common.EngineManager;
+import de.luckymcdev.foundryengine.manager.common.Persistable;
 import de.luckymcdev.foundryengine.mixin.MinecraftServerAccess;
 import de.luckymcdev.foundryengine.network.common.NetworkManager;
 import de.luckymcdev.foundryengine.network.common.packet.sync.SavedDataSyncPacket;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -44,7 +45,7 @@ public class SavedDataManager implements EngineManager {
 	private final Map<String, Scope> sectionScopes = new ConcurrentHashMap<>();
 
 	private final NetworkManager networkManager;
-	private final Map<String, Persistable> additionalPersistables = new ConcurrentHashMap<>();
+	private final Map<SaveSection, Persistable> additionalPersistables = new ConcurrentHashMap<>();
 	private final Set<String> dirtySections = ConcurrentHashMap.newKeySet();
 	private final Path dataDir = EnginePaths.ENGINE_DATA.getParent().resolve("data");
 	private @Nullable Path worldDir;
@@ -55,7 +56,6 @@ public class SavedDataManager implements EngineManager {
 
 	public SavedDataManager(NetworkManager networkManager) {
 		this.networkManager = networkManager;
-		registerEvents();
 	}
 
 	private static String fileNameFor(String key) {
@@ -72,20 +72,10 @@ public class SavedDataManager implements EngineManager {
 		return name.endsWith(FILE_EXTENSION) && Files.isRegularFile(file);
 	}
 
-	private void registerEvents() {
-		NeoForge.EVENT_BUS.addListener(this::onServerStarted);
-		NeoForge.EVENT_BUS.addListener(this::onServerTick);
-		NeoForge.EVENT_BUS.addListener(this::onServerStopping);
-		if (FMLEnvironment.getDist().isClient()) {
-			NeoForge.EVENT_BUS.addListener(this::onClientTick);
-			NeoForge.EVENT_BUS.addListener(this::onClientLogout);
-		}
-	}
-
 	/// Declares in which [Scope] a section is stored; unregistered sections default to [Scope#GLOBAL].
 	/// Call this before the section is first loaded or set.
-	public void registerSection(String key, Scope scope) {
-		sectionScopes.put(key, scope);
+	public void registerSection(SaveSection section, Scope scope) {
+		sectionScopes.put(section.key(), scope);
 	}
 
 	/**
@@ -99,7 +89,11 @@ public class SavedDataManager implements EngineManager {
 		}
 	}
 
-	public Scope scopeOf(String key) {
+	public Scope scopeOf(SaveSection section) {
+		return scopeOfKey(section.key());
+	}
+
+	private Scope scopeOfKey(String key) {
 		return sectionScopes.getOrDefault(key, Scope.GLOBAL);
 	}
 
@@ -112,7 +106,7 @@ public class SavedDataManager implements EngineManager {
 	public void setData(CompoundTag tag) {
 		CompoundTag merged = tag.copy();
 		for (String key : List.copyOf(data.keySet())) {
-			if (scopeOf(key) == Scope.GLOBAL) {
+			if (scopeOfKey(key) == Scope.GLOBAL) {
 				data.getCompound(key).ifPresent(section -> merged.put(key, section));
 			}
 		}
@@ -130,8 +124,8 @@ public class SavedDataManager implements EngineManager {
 		}
 	}
 
-	public CompoundTag getSection(String key) {
-		return data.getCompound(key).orElseGet(CompoundTag::new);
+	public CompoundTag getSection(SaveSection section) {
+		return data.getCompound(section.key()).orElseGet(CompoundTag::new);
 	}
 
 	/// Immediately flushes all dirty sections to disk.
@@ -143,9 +137,9 @@ public class SavedDataManager implements EngineManager {
 	}
 
 	/// Stores a section and marks it dirty; the actual write is deferred to the tick listeners.
-	public void setSection(String key, CompoundTag section) {
-		data.put(key, section);
-		dirtySections.add(key);
+	public void setSection(SaveSection saveSection, CompoundTag section) {
+		data.put(saveSection.key(), section);
+		dirtySections.add(saveSection.key());
 	}
 
 	/**
@@ -161,7 +155,7 @@ public class SavedDataManager implements EngineManager {
 		broadcastPending = true;
 	}
 
-	private void onServerStarted(ServerStartedEvent event) {
+	public void onServerStarted(ServerStartedEvent event) {
 		LevelStorageSource.LevelStorageAccess storageAccess = ((MinecraftServerAccess) event.getServer()).getStorageSource();
 		this.worldDir = storageAccess.getLevelDirectory().path().resolve(WORLD_DIR_NAME);
 		registerPersistableSections();
@@ -170,7 +164,7 @@ public class SavedDataManager implements EngineManager {
 		syncToAll();
 	}
 
-	private void onServerTick(ServerTickEvent.Post event) {
+	public void onServerTick(ServerTickEvent.Post event) {
 		serverTickCounter++;
 		if (serverTickCounter >= FLUSH_INTERVAL_TICKS) {
 			serverTickCounter = 0;
@@ -183,10 +177,16 @@ public class SavedDataManager implements EngineManager {
 		sendPendingBroadcast();
 	}
 
-	private void onServerStopping(ServerStoppingEvent event) {
+	public void onServerStopping(ServerStoppingEvent event) {
 		save();
 		// Stop persisting world sections so they can never leak into another world.
 		this.worldDir = null;
+	}
+
+	public void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+		if (event.getEntity() instanceof ServerPlayer) {
+			syncToAll();
+		}
 	}
 
 	private void registerPersistableSections() {
@@ -202,7 +202,7 @@ public class SavedDataManager implements EngineManager {
 	}
 
 	private List<Persistable> persistableManagers() {
-		Map<String, Persistable> managers = new java.util.LinkedHashMap<>();
+		Map<SaveSection, Persistable> managers = new java.util.LinkedHashMap<>();
 		for (Persistable manager : Common.getManagers().getAll(Persistable.class)) {
 			managers.put(manager.saveSection(), manager);
 		}
@@ -210,7 +210,7 @@ public class SavedDataManager implements EngineManager {
 		return List.copyOf(managers.values());
 	}
 
-	private void onClientTick(ClientTickEvent.Post event) {
+	public void onClientTick(ClientTickEvent.Post event) {
 		clientTickCounter++;
 		if (clientTickCounter >= FLUSH_INTERVAL_TICKS) {
 			clientTickCounter = 0;
@@ -218,7 +218,7 @@ public class SavedDataManager implements EngineManager {
 		}
 	}
 
-	private void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+	public void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
 		flushDirty(Scope.GLOBAL);
 	}
 
@@ -233,7 +233,7 @@ public class SavedDataManager implements EngineManager {
 	private CompoundTag worldSnapshot() {
 		CompoundTag snapshot = new CompoundTag();
 		for (String key : List.copyOf(data.keySet())) {
-			if (scopeOf(key) == Scope.WORLD) {
+			if (scopeOfKey(key) == Scope.WORLD) {
 				data.getCompound(key).ifPresent(section -> snapshot.put(key, section.copy()));
 			}
 		}
@@ -252,11 +252,11 @@ public class SavedDataManager implements EngineManager {
 			return;
 		}
 		for (String key : List.copyOf(dirtySections)) {
-			if (scopeOf(key) != scope || !dirtySections.remove(key)) {
+			if (scopeOfKey(key) != scope || !dirtySections.remove(key)) {
 				continue;
 			}
 			try {
-				writeTag(dir.resolve(fileNameFor(key)), getSection(key));
+				writeTag(dir.resolve(fileNameFor(key)), data.getCompound(key).orElseGet(CompoundTag::new));
 			} catch (IOException e) {
 				dirtySections.add(key);
 				Common.LOGGER.error("Failed to save section '{}' to {}", key, dir, e);
@@ -272,11 +272,11 @@ public class SavedDataManager implements EngineManager {
 		}
 
 		for (String key : List.copyOf(data.keySet())) {
-			if (scopeOf(key) == scope) {
+			if (scopeOfKey(key) == scope) {
 				data.remove(key);
 			}
 		}
-		dirtySections.removeIf(key -> scopeOf(key) == scope);
+		dirtySections.removeIf(key -> scopeOfKey(key) == scope);
 
 		if (!Files.isDirectory(dir)) {
 			return;
@@ -284,7 +284,7 @@ public class SavedDataManager implements EngineManager {
 		try (Stream<Path> files = Files.list(dir)) {
 			files.filter(SavedDataManager::isSectionFile).forEach(file -> {
 				String key = keyOf(file);
-				if (scopeOf(key) != scope) {
+				if (scopeOfKey(key) != scope) {
 					return;
 				}
 				CompoundTag section = readTag(file);

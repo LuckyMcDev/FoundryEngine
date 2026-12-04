@@ -7,7 +7,6 @@ import de.luckymcdev.foundryengine.area.common.AreaManager;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.editor.EditorMod;
 import de.luckymcdev.foundryengine.editor.client.panel.editor.AreaPanel;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import de.luckymcdev.foundryengine.network.common.packet.editor.AreaPacket;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
@@ -17,6 +16,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 @Mod(AreaMod.MODID)
 public final class AreaMod implements EngineModPart {
@@ -28,14 +28,15 @@ public final class AreaMod implements EngineModPart {
 			return;
 		}
 		this.wire(modBus);
-		Common.getManagers().register(ManagerKey.AREA, new AreaManager(Common.getSavedDataManager()));
+		var areaManager = Common.getManagers().register(new AreaManager(Common.getSavedDataManager()));
 		if (FMLEnvironment.getDist().isClient()) {
-			Client.getManagers().register(ManagerKey.CLIENT_AREA, new ClientAreaManager());
+			var clientAreaManager = Client.getManagers().register(new ClientAreaManager());
+			bus().addListener(clientAreaManager::onRenderAfterLevel);
 		}
 		var b = bus();
-		var mgr = Common.getAreaManager();
-		b.addListener(mgr::onBlockBreak);
-		b.addListener(mgr::onBlockPlace);
+		b.addListener(areaManager::onBlockBreak);
+		b.addListener(areaManager::onBlockPlace);
+		b.addListener(areaManager::onLevelTick);
 	}
 
 	public static boolean isEnabled() {

@@ -4,12 +4,12 @@ import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.debug.client.screen.GameStagesDebugEntry;
 import de.luckymcdev.foundryengine.game.client.ClientGameManager;
-import de.luckymcdev.foundryengine.manager.api.ManagerKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = GameMod.MODID, dist = Dist.CLIENT)
 public final class GameClientMod {
@@ -17,7 +17,8 @@ public final class GameClientMod {
 		if (!GameMod.isEnabled()) {
 			return;
 		}
-		Client.getManagers().register(ManagerKey.GAME_CLIENT, new ClientGameManager());
+		var clientGameManager = Client.getManagers().register(new ClientGameManager());
+		NeoForge.EVENT_BUS.addListener(clientGameManager::onClientTick);
 		modBus.addListener(this::onRegisterDebugEntry);
 	}
 
