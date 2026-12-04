@@ -1,30 +1,38 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.waypoint.server.command;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
 import de.luckymcdev.foundryengine.util.common.color.Color;
-import de.luckymcdev.foundryengine.waypoint.WaypointMod;
 import de.luckymcdev.foundryengine.waypoint.common.Waypoint;
+import de.luckymcdev.foundryengine.waypoint.common.WaypointManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.List;
 
+/**
+ * Provides the `/engine waypoint` commands for managing server waypoints.
+ */
 public class WaypointCommand implements EngineCommand {
-	@Override
-	public boolean enabled() {
-		return WaypointMod.isEnabled();
+	private final WaypointManager waypointManager;
+
+	public WaypointCommand(WaypointManager waypointManager) {
+		this.waypointManager = waypointManager;
 	}
 
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
+	}
 
 	@Override
 	public LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext buildContext) {
@@ -55,9 +63,7 @@ public class WaypointCommand implements EngineCommand {
 		BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");
 		String name = StringArgumentType.getString(ctx, "name");
 
-		var manager = Common.getWaypointManager();
-		manager.addWaypoint(level, new Waypoint(name, icon, pos.getX(), pos.getY(), pos.getZ(), color));
-		manager.syncToAll();
+		waypointManager.addWaypoint(level, new Waypoint(name, icon, pos.getX(), pos.getY(), pos.getZ(), color));
 		sendSuccess(ctx, "Added waypoint [" + name + "] at " + pos.toShortString(), true);
 		return 1;
 	}
@@ -67,9 +73,7 @@ public class WaypointCommand implements EngineCommand {
 		ServerLevel level = source.getLevel();
 		BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");
 
-		var manager = Common.getWaypointManager();
-		if (manager.removeWaypoint(level, pos.getX(), pos.getY(), pos.getZ())) {
-			manager.syncToAll();
+		if (waypointManager.removeWaypoint(level, pos.getX(), pos.getY(), pos.getZ())) {
 			sendSuccess(ctx, "Removed waypoint at " + pos.toShortString(), true);
 			return 1;
 		}
@@ -81,9 +85,7 @@ public class WaypointCommand implements EngineCommand {
 		CommandSourceStack source = ctx.getSource();
 		ServerLevel level = source.getLevel();
 
-		var manager = Common.getWaypointManager();
-		manager.clearWaypoints(level);
-		manager.syncToAll();
+		waypointManager.clearWaypoints(level);
 		sendSuccess(ctx, "All waypoints cleared.", true);
 		return 1;
 	}
@@ -92,7 +94,7 @@ public class WaypointCommand implements EngineCommand {
 		CommandSourceStack source = ctx.getSource();
 		ServerLevel level = source.getLevel();
 
-		List<Waypoint> waypoints = Common.getWaypointManager().getWaypoints(level.dimension());
+		List<Waypoint> waypoints = waypointManager.getWaypoints(level.dimension());
 		if (waypoints.isEmpty()) {
 			sendInfo(ctx, "No waypoints in this dimension.");
 			return 1;

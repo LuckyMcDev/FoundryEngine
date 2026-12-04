@@ -4,16 +4,16 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.luckymcdev.foundryengine.Client;
-import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import de.luckymcdev.foundryengine.waypoint.common.Waypoint;
+import de.luckymcdev.foundryengine.waypoint.common.WaypointManager;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -23,51 +23,59 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import de.luckymcdev.foundryengine.network.common.packet.editor.WaypointPacket;
+import de.luckymcdev.foundryengine.gizmo.client.WorldGizmo;
+import de.luckymcdev.foundryengine.render.client.WorldViewMatrix;
+import de.luckymcdev.foundryengine.util.common.ChatIcons;
+import de.luckymcdev.foundryengine.waypoint.common.packet.WaypointPacket;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
-import de.luckymcdev.foundryengine.gizmo.client.WorldGizmo;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 
 //? if >=26.2 {
 /*import com.mojang.blaze3d.GpuFormat;
  *///?} else {
 import net.minecraft.network.chat.Component;
-import de.luckymcdev.foundryengine.util.common.ChatIcons;
-import de.luckymcdev.foundryengine.render.client.WorldViewMatrix;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 //?}
 
+/**
+ * Handles Waypoint client key bindings, events, and world rendering.
+ */
 public class ClientWaypointManager implements EngineManager {
-	public static final KeyMapping PRIMARY_WAYPOINT_KEY = new KeyMapping(
+	private final WaypointManager waypointManager;
+	private final KeyMapping primaryWaypointKey = new KeyMapping(
 		"key.foundryengine.primary_waypoint",
 		InputConstants.Type.KEYSYM,
 		GLFW.GLFW_KEY_B,
 		Client.EDITOR_CATEGORY
 	);
-	public static final KeyMapping REMOVE_WAYPOINT_KEY = new KeyMapping(
+	private final KeyMapping removeWaypointKey = new KeyMapping(
 		"key.foundryengine.remove_waypoint",
 		InputConstants.Type.KEYSYM,
 		GLFW.GLFW_KEY_M,
 		Client.EDITOR_CATEGORY
 	);
 
+	public ClientWaypointManager(WaypointManager waypointManager) {
+		this.waypointManager = waypointManager;
+	}
+
 	public void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-		event.register(PRIMARY_WAYPOINT_KEY);
-		event.register(REMOVE_WAYPOINT_KEY);
+		event.register(primaryWaypointKey);
+		event.register(removeWaypointKey);
 	}
 
 	public void onClientTickPost(ClientTickEvent.Post event) {
 		Vec3i coords = Client.getBlockHitOrNull();
-		while (PRIMARY_WAYPOINT_KEY.consumeClick()) {
+		while (primaryWaypointKey.consumeClick()) {
 			if (coords != null) {
 				ClientPacketDistributor.sendToServer(
 					WaypointPacket.add(coords.getX(), coords.getY(), coords.getZ(),
 						"Info", "I", Color.TURQUOISE));
 			}
 		}
-		while (REMOVE_WAYPOINT_KEY.consumeClick()) {
+		while (removeWaypointKey.consumeClick()) {
 			if (coords != null) {
 				ClientPacketDistributor.sendToServer(
 					WaypointPacket.remove(coords.getX(), coords.getY(), coords.getZ()));
@@ -83,7 +91,7 @@ public class ClientWaypointManager implements EngineManager {
 		}
 		Vec3 cameraPos = context.getLevelRenderState().cameraRenderState.pos;
 
-		for (var w : Common.getWaypointManager().getWaypoints(mc.level.dimension())) {
+		for (var w : waypointManager.getWaypoints(mc.level.dimension())) {
 			Vec3 wpPos = new Vec3(w.x() + 0.5, w.y() + 1.2, w.z() + 0.5);
 			double dist = cameraPos.distanceTo(wpPos);
 
@@ -139,7 +147,7 @@ public class ClientWaypointManager implements EngineManager {
 		Vec3 cameraPos = context.getLevelRenderState().cameraRenderState.pos;
 		Font font = mc.font;
 
-		for (var w : Common.getWaypointManager().getWaypoints(mc.level.dimension())) {
+		for (var w : waypointManager.getWaypoints(mc.level.dimension())) {
 			Vec3 wpPos = new Vec3(w.x() + 0.5, w.y() + 1.2, w.z() + 0.5);
 			double dist = cameraPos.distanceTo(wpPos);
 

@@ -1,18 +1,22 @@
-package de.luckymcdev.foundryengine.editor.client.panel.tool;
+package de.luckymcdev.foundryengine.waypoint.client.panel;
 
 import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
+import de.luckymcdev.foundryengine.editor.client.popup.PopUp;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
-import de.luckymcdev.foundryengine.network.common.packet.editor.WaypointPacket;
 import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundTeleportPacket;
 import de.luckymcdev.foundryengine.util.common.ChatIcons;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import de.luckymcdev.foundryengine.waypoint.common.Waypoint;
+import de.luckymcdev.foundryengine.waypoint.common.WaypointManager;
+import de.luckymcdev.foundryengine.waypoint.common.packet.WaypointPacket;
 import imgui.ImGui;
 import imgui.flag.ImGuiColorEditFlags;
+import imgui.flag.ImGuiPopupFlags;
+import imgui.flag.ImGuiWindowFlags;
 import imgui.type.ImInt;
 import imgui.type.ImString;
 import net.minecraft.client.Minecraft;
@@ -23,8 +27,10 @@ import org.joml.Vector3f;
 
 import java.util.List;
 
+/**
+ * Editor panel for viewing and managing waypoints in the current dimension.
+ */
 public class WaypointPanel extends Panel {
-	public static final WaypointPanel INSTANCE = new WaypointPanel();
 	private static final Color[] PRESET_COLORS = {
 		Color.WHITE, Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN,
 		Color.CYAN, Color.BLUE, Color.PURPLE, Color.PINK, Color.TURQUOISE
@@ -35,15 +41,27 @@ public class WaypointPanel extends Panel {
 
 	private final ImString newName = new ImString(64);
 	private final ImInt selectedIconIndex = new ImInt(0);
+	private final WaypointManager waypointManager;
+	private final PopUp newWaypointPopup = new PopUp(
+		Common.id("waypoint_create"), "Create Waypoint", true,
+		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
+	) {
+		@Override
+		public void content() {
+			renderNewWaypointForm();
+		}
+	};
+	private final List<PopUp> popups = List.of(newWaypointPopup);
 	private Color newColor = Color.TURQUOISE;
-	private boolean showNewForm = false;
+	private String creationError = "";
 	private Waypoint selectedWaypoint = null;
 
-	private WaypointPanel() {
+	public WaypointPanel(WaypointManager waypointManager) {
 		super(new Builder(Common.id("waypoint_panel"))
 			.icon(ImIcons.MAP_PIN)
 			.category(PanelCategory.TOOLS)
 			.menuBar(true));
+		this.waypointManager = waypointManager;
 	}
 
 	private static String[] buildIconLabels() {
@@ -65,10 +83,15 @@ public class WaypointPanel extends Panel {
 		renderWaypointList(g);
 	}
 
+	public List<PopUp> getPopups() {
+		return popups;
+	}
+
 	private void renderMenuBar() {
 		menuBar(() -> {
 			if (ImGui.menuItem(ImIcons.PLUS + " Create at Player Pos")) {
-				showNewForm = !showNewForm;
+				creationError = "";
+				newWaypointPopup.open();
 			}
 
 			if (ImGui.menuItem(ImIcons.TRASH + " Clear All")) {
@@ -80,14 +103,9 @@ public class WaypointPanel extends Panel {
 
 	private void renderWaypointList(ImGraphicsExtractor g) {
 		g.scrollableRegion("##waypoint_list", () -> {
-			if (showNewForm) {
-				renderNewWaypointForm();
-				ImGui.separator();
-			}
-
 			Minecraft mc = Minecraft.getInstance();
 			ClientLevel level = mc.level;
-			List<Waypoint> waypoints = Common.getWaypointManager().getWaypoints(level.dimension());
+			List<Waypoint> waypoints = waypointManager.getWaypoints(level.dimension());
 
 			if (waypoints.isEmpty()) {
 				g.emptyState("No waypoints in current dimension");
@@ -136,18 +154,26 @@ public class WaypointPanel extends Panel {
 	}
 
 	private void renderNewWaypointForm() {
+		if (!requireWorld("You need to join a world to create waypoints.")) {
+			newWaypointPopup.close();
+			return;
+		}
+
 		ImGui.text("Create New Waypoint");
 		ImGui.separator();
 
 		ImGui.text("Name:");
 		ImGui.setNextItemWidth(-1);
-		ImGui.inputTextWithHint("##newname", "e.g., Home, Spawn, Mine", newName);
+		if (ImGui.inputTextWithHint("##newname", "e.g., Home, Spawn, Mine", newName)) {
+			creationError = "";
+		}
+		if (!creationError.isEmpty()) {
+			ImGui.textColored(1.0f, 0.3f, 0.3f, 1.0f, creationError);
+		}
 
 		ImGui.text("Icon:");
 		ImGui.setNextItemWidth(-1);
-		if (ImGui.combo("##icon_combo", selectedIconIndex, ICON_LABELS)) {
-			// icon selection changed
-		}
+		ImGui.combo("##icon_combo", selectedIconIndex, ICON_LABELS);
 
 		ImGui.text("Color:");
 		renderNewColorPicker();
@@ -157,17 +183,19 @@ public class WaypointPanel extends Panel {
 		if (createClicked) {
 			String name = newName.get().trim();
 			if (name.isEmpty()) {
-				setStatus("Error: Waypoint name cannot be empty");
+				creationError = "Waypoint name cannot be empty.";
 			} else {
+				creationError = "";
 				createWaypoint(name);
-				showNewForm = false;
+				newWaypointPopup.close();
 				newName.set("");
 			}
 		}
 
 		ImGui.sameLine();
 		if (ImGui.button("Cancel")) {
-			showNewForm = false;
+			creationError = "";
+			newWaypointPopup.close();
 			newName.set("");
 		}
 	}
@@ -181,8 +209,9 @@ public class WaypointPanel extends Panel {
 		}
 
 		ImGui.sameLine();
-		for (Color preset : PRESET_COLORS) {
-			if (ImGui.colorButton("##preset_" + (int) (preset.r() * 255) + "_" + (int) (preset.g() * 255),
+		for (int i = 0; i < PRESET_COLORS.length; i++) {
+			Color preset = PRESET_COLORS[i];
+			if (ImGui.colorButton("##preset_color_" + i,
 				preset.r(), preset.g(), preset.b(), 1.0f)) {
 				newColor = preset;
 			}

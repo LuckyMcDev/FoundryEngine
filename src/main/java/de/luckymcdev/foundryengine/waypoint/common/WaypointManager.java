@@ -18,6 +18,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Owns waypoint data by dimension and persists and synchronizes server changes.
+ */
 public class WaypointManager implements EngineManager, Persistable {
 	public static final SaveSection SAVE_SECTION = new SaveSection("waypoints");
 	private final SavedDataManager savedDataManager;
@@ -39,6 +42,7 @@ public class WaypointManager implements EngineManager, Persistable {
 		ResourceKey<Level> dimension = level.dimension();
 		waypointsByDimension.computeIfAbsent(dimension, k -> new ArrayList<>()).add(waypoint);
 		savedDataManager.update(this);
+		savedDataManager.syncToAll();
 	}
 
 	public void addLocal(ResourceKey<Level> dimension, Waypoint waypoint) {
@@ -58,6 +62,7 @@ public class WaypointManager implements EngineManager, Persistable {
 		}
 		if (removed) {
 			savedDataManager.update(this);
+			savedDataManager.syncToAll();
 		}
 		return removed;
 	}
@@ -70,6 +75,7 @@ public class WaypointManager implements EngineManager, Persistable {
 	public void clearWaypoints(ServerLevel level) {
 		waypointsByDimension.remove(level.dimension());
 		savedDataManager.update(this);
+		savedDataManager.syncToAll();
 	}
 
 	public void clearLocal(ResourceKey<Level> dimension) {
@@ -104,10 +110,6 @@ public class WaypointManager implements EngineManager, Persistable {
 			}
 			waypointsByDimension.put(dim, waypoints);
 		}
-	}
-
-	public void syncToAll() {
-		savedDataManager.syncToAll();
 	}
 
 	@Override

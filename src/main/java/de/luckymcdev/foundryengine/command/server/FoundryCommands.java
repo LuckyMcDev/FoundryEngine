@@ -12,7 +12,6 @@ import de.luckymcdev.foundryengine.command.server.builtin.ReloadCommand;
 import de.luckymcdev.foundryengine.command.server.builtin.ScreenEffectCommand;
 import de.luckymcdev.foundryengine.command.server.builtin.StageCommand;
 import de.luckymcdev.foundryengine.command.server.builtin.TestCommand;
-import de.luckymcdev.foundryengine.command.server.builtin.WaypointCommand;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -48,7 +47,6 @@ public class FoundryCommands {
 		commands.add(new CutsceneCommand());
 		commands.add(new ScreenEffectCommand());
 		commands.add(new DialogueCommand());
-		commands.add(new WaypointCommand());
 		return commands;
 	}
 }
