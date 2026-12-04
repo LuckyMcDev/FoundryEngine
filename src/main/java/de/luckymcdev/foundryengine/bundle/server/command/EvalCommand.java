@@ -1,10 +1,10 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.bundle.server.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
-import de.luckymcdev.foundryengine.bundle.BundleMod;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
 import de.luckymcdev.foundryengine.config.StartupConfig;
 import de.luckymcdev.foundryengine.script.common.ScriptTimeout;
@@ -16,18 +16,21 @@ import groovy.lang.GroovyShell;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.codehaus.groovy.control.CompilerConfiguration;
 import org.slf4j.Logger;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
+/**
+ * Registers the server-side Groovy evaluation command for bundles.
+ */
 public class EvalCommand implements EngineCommand {
 	private static final Logger LOGGER = LogUtils.getLogger();
 
-	@Override
-	public boolean enabled() {
-		return BundleMod.isEnabled();
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
 	@Override

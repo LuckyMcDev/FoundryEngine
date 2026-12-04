@@ -1,17 +1,19 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.cutscene.server.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
-import de.luckymcdev.foundryengine.cutscene.CutsceneMod;
+import de.luckymcdev.foundryengine.cutscene.common.CutsceneManager;
+import de.luckymcdev.foundryengine.cutscene.common.CutsceneSessionManager;
 import de.luckymcdev.foundryengine.cutscene.common.model.Cutscene;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
 import de.luckymcdev.foundryengine.easing.common.BezierPath;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
+import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -25,24 +27,39 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Registers the server commands for creating and controlling cutscenes.
+ */
 public class CutsceneCommand implements EngineCommand {
-	private static final SuggestionProvider<CommandSourceStack> CUTSCENE_SUGGESTIONS = (context, builder) -> {
-		ServerLevel level = context.getSource().getLevel();
-		return SharedSuggestionProvider.suggestResource(
-			Common.getCutsceneManager().getSuggestions(level),
-			builder
-		);
-	};
+	private final CutsceneManager cutsceneManager;
+	private final CutsceneSessionManager sessionManager;
+	private final SavedDataManager savedDataManager;
+	private final SuggestionProvider<CommandSourceStack> cutsceneSuggestions;
 	private static final SuggestionProvider<CommandSourceStack> EASING_SUGGESTIONS = (context, builder) ->
 		SharedSuggestionProvider.suggest(
 			Arrays.stream(LerpType.values()).map(Enum::name),
 			builder
 		);
+
+	public CutsceneCommand(CutsceneManager cutsceneManager, CutsceneSessionManager sessionManager,
+						   SavedDataManager savedDataManager) {
+		this.cutsceneManager = cutsceneManager;
+		this.sessionManager = sessionManager;
+		this.savedDataManager = savedDataManager;
+		this.cutsceneSuggestions = (context, builder) -> {
+			ServerLevel level = context.getSource().getLevel();
+			return SharedSuggestionProvider.suggestResource(
+				cutsceneManager.getSuggestions(level),
+				builder
+			);
+		};
+	}
 
 	private static int getOptionalInt(CommandContext<CommandSourceStack> ctx, String key, int fallback) {
 		try {
@@ -60,9 +77,8 @@ public class CutsceneCommand implements EngineCommand {
 		}
 	}
 
-	@Override
-	public boolean enabled() {
-		return CutsceneMod.isEnabled();
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
 	@Override
@@ -83,12 +99,12 @@ public class CutsceneCommand implements EngineCommand {
 
 		root.then(Commands.literal("remove")
 			.then(Commands.argument("name", IdentifierArgument.id())
-				.suggests(CUTSCENE_SUGGESTIONS)
+				.suggests(cutsceneSuggestions)
 				.executes(this::removeCutscene)));
 
 		root.then(Commands.literal("linearize")
 			.then(Commands.argument("name", IdentifierArgument.id())
-				.suggests(CUTSCENE_SUGGESTIONS)
+				.suggests(cutsceneSuggestions)
 				.executes(this::linearizeCutscene)));
 
 		root.then(Commands.literal("cancel")
@@ -98,7 +114,7 @@ public class CutsceneCommand implements EngineCommand {
 		var play = Commands.literal("play")
 			.then(Commands.argument("player", EntityArgument.player())
 				.then(Commands.argument("name", IdentifierArgument.id())
-					.suggests(CUTSCENE_SUGGESTIONS)
+					.suggests(cutsceneSuggestions)
 					.executes(ctx -> play(ctx))
 					.then(Commands.argument("length", TimeArgument.time(0))
 						.executes(ctx -> play(ctx))
@@ -115,7 +131,7 @@ public class CutsceneCommand implements EngineCommand {
 
 	private int resetAll(CommandContext<CommandSourceStack> ctx) {
 		ServerLevel level = ctx.getSource().getLevel();
-		var manager = Common.getCutsceneManager();
+		var manager = cutsceneManager;
 		manager.clear(level.dimension());
 		manager.syncToAll();
 		sendSuccess(ctx, "All cutscenes removed.", true);
@@ -124,7 +140,7 @@ public class CutsceneCommand implements EngineCommand {
 
 	private int listCutscenes(CommandContext<CommandSourceStack> ctx) {
 		ServerLevel level = ctx.getSource().getLevel();
-		var manager = Common.getCutsceneManager();
+		var manager = cutsceneManager;
 		List<Cutscene> cutscenes = manager.getCutscenes(level.dimension());
 		sendInfo(ctx, "There are " + cutscenes.size() + " cutscenes:");
 		for (Cutscene cutscene : cutscenes) {
@@ -137,7 +153,7 @@ public class CutsceneCommand implements EngineCommand {
 		ServerPlayer player = getPlayer(ctx);
 		String name = StringArgumentType.getString(ctx, "name");
 		ServerLevel level = ctx.getSource().getLevel();
-		var manager = Common.getCutsceneManager();
+		var manager = cutsceneManager;
 		if (manager.find(level.dimension(), name) != null) {
 			sendFailure(ctx, "Cutscene of name [" + name + "] already exists!");
 			return 0;
@@ -155,7 +171,7 @@ public class CutsceneCommand implements EngineCommand {
 		ServerLevel level = ctx.getSource().getLevel();
 		Identifier id = IdentifierArgument.getId(ctx, "name");
 		String name = id.getPath();
-		var manager = Common.getCutsceneManager();
+		var manager = cutsceneManager;
 		boolean removed = manager.remove(level.dimension(), name);
 		if (!removed) {
 			sendFailure(ctx, "No cutscene found with name: " + name);
@@ -170,7 +186,7 @@ public class CutsceneCommand implements EngineCommand {
 		ServerLevel level = ctx.getSource().getLevel();
 		Identifier id = IdentifierArgument.getId(ctx, "name");
 		String name = id.getPath();
-		var manager = Common.getCutsceneManager();
+		var manager = cutsceneManager;
 		Cutscene target = manager.find(level.dimension(), name);
 		if (target == null) {
 			sendFailure(ctx, "No cutscene found with name: " + name);
@@ -188,7 +204,7 @@ public class CutsceneCommand implements EngineCommand {
 		target.path.getPoints().get(1).setPos(tangent);
 		target.path.getPoints().get(2).setPos(tangent);
 
-		Common.getSavedDataManager().update(manager);
+		savedDataManager.update(manager);
 		manager.syncToAll();
 		sendInfo(ctx, "Linearized cutscene: " + name);
 		return 1;
@@ -196,14 +212,14 @@ public class CutsceneCommand implements EngineCommand {
 
 	private int cancelCutscene(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
-		if (!Common.getCutsceneSessionManager().inCutscene(player)) {
+		if (!sessionManager.inCutscene(player)) {
 			sendFailure(ctx, player.getName().getString() + " is not viewing any cutscenes.");
 			return 0;
 		}
 		CompoundTag tag = new CompoundTag();
 		tag.putBoolean("Cancel", true);
 		PacketDistributor.sendToPlayer(player, new CutscenePacket(tag));
-		Common.getCutsceneSessionManager().cancelCutscene(player);
+		sessionManager.cancelCutscene(player);
 		return 1;
 	}
 
@@ -215,7 +231,7 @@ public class CutsceneCommand implements EngineCommand {
 		Identifier id = IdentifierArgument.getId(ctx, "name");
 		String name = id.getPath();
 
-		var manager = Common.getCutsceneManager();
+		var manager = cutsceneManager;
 		Cutscene cutscene = manager.find(level.dimension(), name);
 
 		if (cutscene == null) {
@@ -239,7 +255,7 @@ public class CutsceneCommand implements EngineCommand {
 
 		manager.syncToAll();
 		int total = length + holdStart + holdEnd + cutscene.getTotalAnchorHoldTicks();
-		Common.getCutsceneSessionManager().addInstance(targetPlayer, total);
+		sessionManager.addInstance(targetPlayer, total);
 		PacketDistributor.sendToPlayer(targetPlayer, new CutscenePacket(tag));
 
 		return 1;

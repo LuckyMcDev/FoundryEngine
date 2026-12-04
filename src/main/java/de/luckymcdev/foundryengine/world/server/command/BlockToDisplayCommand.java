@@ -1,10 +1,11 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.world.server.command;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
 import de.luckymcdev.foundryengine.world.common.entity.EntitySpawner;
 import net.minecraft.commands.CommandBuildContext;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.jspecify.annotations.Nullable;
 
 //? if >=26.2 {
@@ -30,6 +32,9 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.world.entity.EntityType;
 //?}
 
+/**
+ * Registers commands for replacing world blocks with display entities.
+ */
 public class BlockToDisplayCommand implements EngineCommand {
 	private static final int MAX_REGION_BLOCKS = 4096;
 	private static final String NAME = "block_to_display";
@@ -38,17 +43,19 @@ public class BlockToDisplayCommand implements EngineCommand {
 	private static final String ARG_REPLACE = "replace_with_air";
 	private static final String ARG_TAG = "custom_tag";
 
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
+	}
+
 	@Override
 	public LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext buildContext) {
 		return Commands.literal(NAME)
-			// 0 Args (Looking at block)
 			.executes(ctx -> executeSingle(ctx, null, false, null))
 			.then(Commands.argument(ARG_REPLACE, BoolArgumentType.bool())
 				.executes(ctx -> executeSingle(ctx, null, BoolArgumentType.getBool(ctx, ARG_REPLACE), null))
 				.then(Commands.argument(ARG_TAG, StringArgumentType.string())
 					.executes(ctx -> executeSingle(ctx, null, BoolArgumentType.getBool(ctx, ARG_REPLACE), StringArgumentType.getString(ctx, ARG_TAG)))))
 
-			// 1 Arg (Specific block)
 			.then(Commands.argument(ARG_POS, BlockPosArgument.blockPos())
 				.executes(ctx -> executeSingle(ctx, BlockPosArgument.getBlockPos(ctx, ARG_POS), false, null))
 				.then(Commands.argument(ARG_REPLACE, BoolArgumentType.bool())
@@ -56,7 +63,6 @@ public class BlockToDisplayCommand implements EngineCommand {
 					.then(Commands.argument(ARG_TAG, StringArgumentType.string())
 						.executes(ctx -> executeSingle(ctx, BlockPosArgument.getBlockPos(ctx, ARG_POS), BoolArgumentType.getBool(ctx, ARG_REPLACE), StringArgumentType.getString(ctx, ARG_TAG)))))
 
-				// 2 Args (Region)
 				.then(Commands.argument(ARG_POS_2, BlockPosArgument.blockPos())
 					.executes(ctx -> executeRegion(ctx, BlockPosArgument.getBlockPos(ctx, ARG_POS), BlockPosArgument.getBlockPos(ctx, ARG_POS_2), false, null))
 					.then(Commands.argument(ARG_REPLACE, BoolArgumentType.bool())
@@ -65,10 +71,6 @@ public class BlockToDisplayCommand implements EngineCommand {
 							.executes(ctx -> executeRegion(ctx, BlockPosArgument.getBlockPos(ctx, ARG_POS), BlockPosArgument.getBlockPos(ctx, ARG_POS_2), BoolArgumentType.getBool(ctx, ARG_REPLACE), StringArgumentType.getString(ctx, ARG_TAG)))))));
 	}
 
-	/**
-	 * Spawn a single block display.
-	 * If pos is null, use the block the player is looking at (or standing on).
-	 */
 	private int executeSingle(CommandContext<CommandSourceStack> context, @Nullable BlockPos pos, boolean replace, @Nullable String tag) {
 		CommandSourceStack source = context.getSource();
 		var level = source.getLevel();
@@ -91,10 +93,6 @@ public class BlockToDisplayCommand implements EngineCommand {
 		return 1;
 	}
 
-	/**
-	 * Spawn block displays for every block in the axis‑aligned bounding box
-	 * defined by pos1 and pos2.
-	 */
 	private int executeRegion(CommandContext<CommandSourceStack> context, BlockPos pos1, BlockPos pos2, boolean replace, @Nullable String tag) {
 		var level = context.getSource().getLevel();
 

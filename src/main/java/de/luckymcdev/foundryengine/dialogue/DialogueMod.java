@@ -5,6 +5,7 @@ import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.dialogue.client.ClientDialogueManager;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueManager;
+import de.luckymcdev.foundryengine.dialogue.server.command.DialogueCommand;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueNode;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueSession;
 import de.luckymcdev.foundryengine.editor.EditorMod;
@@ -34,6 +35,7 @@ public final class DialogueMod implements EngineModPart {
 		DialogueEvents.Internal.register(bus());
 		this.wire(modBus);
 		var dialogueManager = Common.getManagers().register(new DialogueManager(Common.getSavedDataManager()));
+		bus().addListener(new DialogueCommand(dialogueManager)::onRegisterCommands);
 		if (FMLEnvironment.getDist().isClient()) {
 			Client.getManagers().register(new ClientDialogueManager());
 		}

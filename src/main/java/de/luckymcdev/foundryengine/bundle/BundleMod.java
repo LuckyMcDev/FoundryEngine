@@ -6,6 +6,8 @@ import de.luckymcdev.foundryengine.EnginePaths;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.data.common.gen.BundleDataGenerator;
 import de.luckymcdev.foundryengine.bundle.common.BundleManager;
+import de.luckymcdev.foundryengine.bundle.server.command.EvalCommand;
+import de.luckymcdev.foundryengine.bundle.server.command.ReloadCommand;
 import de.luckymcdev.foundryengine.event.common.BundleEvents;
 import de.luckymcdev.foundryengine.network.common.packet.BundleHashPacket;
 import de.luckymcdev.foundryengine.pack.server.DynamicPackRepository;
@@ -48,6 +50,8 @@ public final class BundleMod implements EngineModPart {
 		BundleEvents.Internal.register(bus());
 		this.wire(modBus);
 		var bundleManager = Common.getManagers().register(new BundleManager(modBus));
+		bus().addListener(new EvalCommand()::onRegisterCommands);
+		bus().addListener(new ReloadCommand(bundleManager)::onRegisterCommands);
 		modBus.addListener(bundleManager::onConstruct);
 		var b = bus();
 

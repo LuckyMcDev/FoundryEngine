@@ -1,21 +1,27 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.bundle.server.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.bundle.BundleMod;
+import de.luckymcdev.foundryengine.bundle.common.BundleManager;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * Command to reload all bundles.
+ * Registers the command for reloading bundles.
  */
 public class ReloadCommand implements EngineCommand {
-	@Override
-	public boolean enabled() {
-		return BundleMod.isEnabled();
+	private final BundleManager bundleManager;
+
+	public ReloadCommand(BundleManager bundleManager) {
+		this.bundleManager = bundleManager;
+	}
+
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
 	@Override
@@ -25,7 +31,7 @@ public class ReloadCommand implements EngineCommand {
 			.executes(context -> {
 				CommandSourceStack source = context.getSource();
 				try {
-					Common.getBundleManager().reload();
+					bundleManager.reload();
 					source.sendSuccess(() -> Component.literal("Scripts reloaded successfully!"), true);
 					return 1;
 				} catch (RuntimeException e) {

@@ -1,11 +1,10 @@
-package de.luckymcdev.foundryengine.command.client.builtin;
+package de.luckymcdev.foundryengine.editor.client.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import de.luckymcdev.foundryengine.Client;
-import de.luckymcdev.foundryengine.command.server.EngineCommand;
-import de.luckymcdev.foundryengine.editor.EditorMod;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,19 +12,18 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.server.command.ModIdArgument;
 
 import java.util.List;
-
-
-public class GenerateIconsCommand implements EngineCommand {
-	@Override
-	public boolean enabled() {
-		return EditorMod.isEnabled();
+/**
+ * Registers commands for exporting item icons from the editor.
+ */
+public class GenerateIconsCommand {
+	public void onRegisterClientCommands(RegisterClientCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
-
-	@Override
 	public LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext context) {
 		return Commands.literal("generate_icons")
 			.executes(ctx -> run(ctx, context, null, false))

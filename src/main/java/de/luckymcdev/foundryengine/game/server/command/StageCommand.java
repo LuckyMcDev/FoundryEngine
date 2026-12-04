@@ -1,12 +1,13 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.game.server.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
-import de.luckymcdev.foundryengine.game.GameMod;
+import de.luckymcdev.foundryengine.game.common.stage.GameStageHandler;
+import de.luckymcdev.foundryengine.game.common.stage.table.StageTableManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -16,27 +17,39 @@ import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Collection;
 import java.util.Set;
 
+/**
+ * Registers commands for managing player stages and stage tables.
+ */
 public class StageCommand implements EngineCommand {
-	private static final SuggestionProvider<CommandSourceStack> SUGGEST_STAGES = (ctx, builder) ->
-		SharedSuggestionProvider.suggest(
-			Common.getGameStageHandler().getStageRegistry().getStages().stream()
-				.map(Identifier::toString),
-			builder
-		);
-	private static final SuggestionProvider<CommandSourceStack> SUGGEST_TABLES = (ctx, builder) ->
-		SharedSuggestionProvider.suggest(
-			Common.getStageTableManager().getTableNames().stream()
-				.map(Identifier::toString),
-			builder
-		);
+	private final GameStageHandler stageHandler;
+	private final StageTableManager stageTableManager;
+	private final SuggestionProvider<CommandSourceStack> suggestStages;
+	private final SuggestionProvider<CommandSourceStack> suggestTables;
 
-	@Override
-	public boolean enabled() {
-		return GameMod.isEnabled();
+	public StageCommand(GameStageHandler stageHandler, StageTableManager stageTableManager) {
+		this.stageHandler = stageHandler;
+		this.stageTableManager = stageTableManager;
+		this.suggestStages = (ctx, builder) ->
+			SharedSuggestionProvider.suggest(
+				stageHandler.getStageRegistry().getStages().stream()
+					.map(Identifier::toString),
+				builder
+			);
+		this.suggestTables = (ctx, builder) ->
+			SharedSuggestionProvider.suggest(
+				stageTableManager.getTableNames().stream()
+					.map(Identifier::toString),
+				builder
+			);
+	}
+
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
 	@Override
@@ -45,11 +58,11 @@ public class StageCommand implements EngineCommand {
 			.then(Commands.argument("targets", EntityArgument.players())
 				.then(Commands.literal("add").requires(this::isAdmin)
 					.then(Commands.argument("stage", IdentifierArgument.id())
-						.suggests(SUGGEST_STAGES)
+						.suggests(suggestStages)
 						.executes(ctx -> modifyStage(ctx, true))))
 				.then(Commands.literal("remove").requires(this::isAdmin)
 					.then(Commands.argument("stage", IdentifierArgument.id())
-						.suggests(SUGGEST_STAGES)
+						.suggests(suggestStages)
 						.executes(ctx -> modifyStage(ctx, false))))
 				.then(Commands.literal("clear").requires(this::isAdmin)
 					.executes(ctx -> modifyStage(ctx, null)))
@@ -58,11 +71,11 @@ public class StageCommand implements EngineCommand {
 				.then(Commands.literal("table").requires(this::isAdmin)
 					.then(Commands.literal("award")
 						.then(Commands.argument("table", IdentifierArgument.id())
-							.suggests(SUGGEST_TABLES)
+							.suggests(suggestTables)
 							.executes(this::awardTable)))
 					.then(Commands.literal("silentaward")
 						.then(Commands.argument("table", IdentifierArgument.id())
-							.suggests(SUGGEST_TABLES)
+							.suggests(suggestTables)
 							.executes(ctx -> awardTable(ctx, true))))
 					.then(Commands.literal("list")
 						.executes(this::listTables))));
@@ -74,13 +87,13 @@ public class StageCommand implements EngineCommand {
 
 		for (ServerPlayer player : players) {
 			if (add == null) {
-				Common.getGameStageHandler().clearStages(player);
+				stageHandler.clearStages(player);
 			} else {
 				Identifier stage = IdentifierArgument.getId(ctx, "stage");
 				if (add) {
-					Common.getGameStageHandler().addStage(player, stage);
+					stageHandler.addStage(player, stage);
 				} else {
-					Common.getGameStageHandler().removeStage(player, stage);
+					stageHandler.removeStage(player, stage);
 				}
 			}
 			count++;
@@ -100,7 +113,7 @@ public class StageCommand implements EngineCommand {
 		var players = EntityArgument.getPlayers(ctx, "targets");
 
 		for (ServerPlayer player : players) {
-			Set<Identifier> stages = Common.getGameStageHandler().getStages(player);
+			Set<Identifier> stages = stageHandler.getStages(player);
 			String stageList = stages.isEmpty() ? "None" : String.join(", ", stages.stream().map(Identifier::toString).toList());
 
 			ctx.getSource().sendSuccess(() -> Component.literal(
@@ -118,7 +131,7 @@ public class StageCommand implements EngineCommand {
 	private int awardTable(CommandContext<CommandSourceStack> ctx, boolean silent) throws CommandSyntaxException {
 		var players = EntityArgument.getPlayers(ctx, "targets");
 		var tableName = IdentifierArgument.getId(ctx, "table");
-		var table = Common.getStageTableManager().getTable(tableName);
+		var table = stageTableManager.getTable(tableName);
 		int count = 0;
 
 		if (table == null) {
@@ -143,7 +156,7 @@ public class StageCommand implements EngineCommand {
 				}
 				if (entry.canPlayerObtain(player)) {
 					awarded = true;
-					Common.getGameStageHandler().addStage(player, entry.getStage());
+					stageHandler.addStage(player, entry.getStage());
 					if (!silent) {
 						player.sendSystemMessage(Component.translatable("commands.gamestage.add.target", entry.getStage().toString()));
 						var source = ctx.getSource();
@@ -162,7 +175,7 @@ public class StageCommand implements EngineCommand {
 	}
 
 	private int listTables(CommandContext<CommandSourceStack> ctx) {
-		var manager = Common.getStageTableManager();
+		var manager = stageTableManager;
 		if (manager.size() == 0) {
 			ctx.getSource().sendSuccess(() -> Component.literal("No stage tables registered."), false);
 			return 0;

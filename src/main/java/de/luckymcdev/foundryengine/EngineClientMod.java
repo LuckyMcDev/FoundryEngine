@@ -3,7 +3,6 @@ package de.luckymcdev.foundryengine;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import de.luckymcdev.foundryengine.command.client.FoundryCommandsClient;
 import de.luckymcdev.foundryengine.command.client.ItemCommandManager;
 import de.luckymcdev.foundryengine.command.client.suggest.nbt.NbtSuggestions;
 import de.luckymcdev.foundryengine.config.Config;
@@ -22,7 +21,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -56,7 +54,6 @@ public class EngineClientMod {
 		modBus.addListener(this::onClientSetup);
 		modBus.addListener(objModelManager::onAddClientReloadListeners);
 		modBus.addListener(this::onRegisterMenuScreens);
-		BUS.addListener(this::onRegisterCommands);
 		BUS.addListener(EventPriority.HIGHEST, this::onRenderLevelStart);
 		BUS.addListener(EventPriority.LOWEST, this::onRenderLevelEnd);
 		BUS.addListener(this::onAfterOpaqueFeatures);
@@ -88,10 +85,6 @@ public class EngineClientMod {
 		if (collector != null) {
 			RegistryEventClient.registerMenuScreens(event, collector);
 		}
-	}
-
-	private void onRegisterCommands(RegisterClientCommandsEvent event) {
-		FoundryCommandsClient.registerAll(event.getDispatcher(), event.getBuildContext());
 	}
 
 	private void onAfterOpaqueFeatures(RenderLevelStageEvent.AfterOpaqueFeatures event) {

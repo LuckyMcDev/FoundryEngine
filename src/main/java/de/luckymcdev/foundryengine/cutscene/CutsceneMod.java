@@ -7,6 +7,8 @@ import de.luckymcdev.foundryengine.cutscene.client.ClientCutsceneManager;
 import de.luckymcdev.foundryengine.cutscene.common.CutsceneManager;
 import de.luckymcdev.foundryengine.cutscene.common.CutsceneSessionManager;
 import de.luckymcdev.foundryengine.cutscene.common.util.ServerScreenEffectManager;
+import de.luckymcdev.foundryengine.cutscene.server.command.CutsceneCommand;
+import de.luckymcdev.foundryengine.cutscene.server.command.ScreenEffectCommand;
 import de.luckymcdev.foundryengine.editor.EditorMod;
 import de.luckymcdev.foundryengine.editor.client.panel.cutscene.CutscenePanel;
 import de.luckymcdev.foundryengine.editor.client.panel.cutscene.CutsceneTimelinePanel;
@@ -34,9 +36,13 @@ public final class CutsceneMod implements EngineModPart {
 			return;
 		}
 		this.wire(modBus);
-		Common.getManagers().register(new CutsceneManager(Common.getSavedDataManager()));
+		var cutsceneManager = Common.getManagers().register(new CutsceneManager(Common.getSavedDataManager()));
 		var sessionManager = Common.getManagers().register(new CutsceneSessionManager());
 		var screenEffectManager = Common.getManagers().register(new ServerScreenEffectManager());
+		var cutsceneCommand = new CutsceneCommand(cutsceneManager, sessionManager, Common.getSavedDataManager());
+		var screenEffectCommand = new ScreenEffectCommand(screenEffectManager);
+		bus().addListener(cutsceneCommand::onRegisterCommands);
+		bus().addListener(screenEffectCommand::onRegisterCommands);
 		if (FMLEnvironment.getDist().isClient()) {
 			var clientManager = Client.getManagers().register(new ClientCutsceneManager());
 			bus().addListener(clientManager::onClientTick);

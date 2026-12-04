@@ -1,10 +1,9 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.game.server.command;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import de.luckymcdev.foundryengine.Client;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
-import de.luckymcdev.foundryengine.game.GameMod;
 import de.luckymcdev.foundryengine.util.common.FirstRun;
 import de.luckymcdev.foundryengine.world.common.entity.EntitySpawner;
 import de.luckymcdev.foundryengine.world.common.level.EngineLevels;
@@ -20,6 +19,7 @@ import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.HashMap;
 
@@ -29,12 +29,14 @@ import java.util.HashMap;
 import net.minecraft.world.entity.EntityType;
 //?}
 
+/**
+ * Registers development commands for testing runtime worlds and entities.
+ */
 public class TestCommand implements EngineCommand {
 	private final HashMap<Identifier, RuntimeLevelHandle> worlds = new HashMap<>();
 
-	@Override
-	public boolean enabled() {
-		return GameMod.isEnabled();
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
 	private LiteralArgumentBuilder<CommandSourceStack> worldSection() {
@@ -163,20 +165,6 @@ public class TestCommand implements EngineCommand {
 		return fake;
 	}
 
-	private LiteralArgumentBuilder<CommandSourceStack> fontTestSection() {
-		var fake = Commands.literal("font");
-
-		fake.then(Commands.literal("check")
-			.executes(context -> {
-				var player = context.getSource().getPlayer();
-				player.sendSystemMessage(Component.literal("Component Test").withStyle(style -> style.withFont(Client.Fonts.BOLD_ITALIC.get())));
-				return 1;
-			})
-		);
-
-		return fake;
-	}
-
 	private LiteralArgumentBuilder<CommandSourceStack> deleteFirstRunCache() {
 		var cmd = Commands.literal("deleteFirstRunCache");
 
@@ -193,7 +181,6 @@ public class TestCommand implements EngineCommand {
 		return Commands.literal("test").requires(this::isAdmin)
 			.then(worldSection())
 			.then(fakeSection())
-			.then(deleteFirstRunCache())
-			.then(fontTestSection());
+			.then(deleteFirstRunCache());
 	}
 }

@@ -1,4 +1,4 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.cutscene.server.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -6,9 +6,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
 import de.luckymcdev.foundryengine.config.CommonConfig;
-import de.luckymcdev.foundryengine.cutscene.CutsceneMod;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
 import de.luckymcdev.foundryengine.cutscene.common.util.ServerScreenEffectManager;
 import de.luckymcdev.foundryengine.network.common.packet.sync.ScreenEffectPacket;
@@ -21,12 +21,17 @@ import net.minecraft.commands.arguments.TimeArgument;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Arrays;
 import java.util.Collection;
 
+/**
+ * Registers the server command for sending screen effects to players.
+ */
 public class ScreenEffectCommand implements EngineCommand {
+	private final ServerScreenEffectManager screenEffectManager;
 	private static final String[] KNOWN_EFFECTS = {"none", "black", "circle", "star", "cinematic", "grayscale", "sepia", "depth_vis"};
 	private static final SuggestionProvider<CommandSourceStack> EFFECT_SUGGESTIONS = (context, builder) ->
 		SharedSuggestionProvider.suggest(Arrays.stream(KNOWN_EFFECTS), builder);
@@ -41,9 +46,12 @@ public class ScreenEffectCommand implements EngineCommand {
 		}
 	}
 
-	@Override
-	public boolean enabled() {
-		return CutsceneMod.isEnabled();
+	public ScreenEffectCommand(ServerScreenEffectManager screenEffectManager) {
+		this.screenEffectManager = screenEffectManager;
+	}
+
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
 	@Override
@@ -103,7 +111,7 @@ public class ScreenEffectCommand implements EngineCommand {
 
 		for (ServerPlayer player : players) {
 			PacketDistributor.sendToPlayer(player, new ScreenEffectPacket(effect, intro, hold, outro, easing));
-			Common.getServerScreenEffectManager().addInstance(player, intro + hold + outro);
+			screenEffectManager.addInstance(player, intro + hold + outro);
 			if (!command.isEmpty()) {
 				MinecraftServer server = player.level().getServer();
 				if (server != null) {

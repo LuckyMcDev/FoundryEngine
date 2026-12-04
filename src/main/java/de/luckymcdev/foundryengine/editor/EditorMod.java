@@ -6,6 +6,9 @@ import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.editor.client.EditorManager;
+import de.luckymcdev.foundryengine.editor.client.command.BrowseCommand;
+import de.luckymcdev.foundryengine.editor.client.command.FontTestCommand;
+import de.luckymcdev.foundryengine.editor.client.command.GenerateIconsCommand;
 import de.luckymcdev.foundryengine.editor.client.panel.editor.RecipeEditorPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.explorer.ExplorerPanel;
 import de.luckymcdev.foundryengine.editor.client.panel.test.GizmoTestPanel;
@@ -70,6 +73,12 @@ public final class EditorMod implements EngineModPart {
 			return;
 		}
 		this.wire(modBus);
+		var browseCommand = new BrowseCommand();
+		var fontTestCommand = new FontTestCommand();
+		var generateIconsCommand = new GenerateIconsCommand();
+		bus().addListener(browseCommand::onRegisterClientCommands);
+		bus().addListener(fontTestCommand::onRegisterClientCommands);
+		bus().addListener(generateIconsCommand::onRegisterClientCommands);
 		Client.getManagers().register(new ImGuiManager());
 		var editorManager = Client.getManagers().register(new EditorManager());
 		Client.getManagers().register(new HotKeyManager());

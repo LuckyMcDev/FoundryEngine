@@ -1,14 +1,14 @@
-package de.luckymcdev.foundryengine.command.server.builtin;
+package de.luckymcdev.foundryengine.dialogue.server.command;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.command.server.EngineCommand;
-import de.luckymcdev.foundryengine.dialogue.DialogueMod;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueDisplayMode;
+import de.luckymcdev.foundryengine.dialogue.common.DialogueManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -17,6 +17,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.stream.Collectors;
 
@@ -26,18 +27,26 @@ import java.util.stream.Collectors;
  * Gamemaster subcommands: start, list, end {@code <player>}.
  * Player subcommands (no permission check): next, end, select {@code <index>}.
  */
+/**
+ * Registers the server commands for controlling dialogue sessions and trees.
+ */
 public class DialogueCommand implements EngineCommand {
-	private static final SuggestionProvider<CommandSourceStack> TREE_SUGGESTIONS = (ctx, builder) ->
-		SharedSuggestionProvider.suggest(
-			Common.getDialogueManager().getTrees().stream()
-				.map(t -> t.getId().toString())
-				.collect(Collectors.toSet()),
-			builder
-		);
+	private final DialogueManager dialogueManager;
+	private final SuggestionProvider<CommandSourceStack> treeSuggestions;
 
-	@Override
-	public boolean enabled() {
-		return DialogueMod.isEnabled();
+	public DialogueCommand(DialogueManager dialogueManager) {
+		this.dialogueManager = dialogueManager;
+		this.treeSuggestions = (ctx, builder) ->
+			SharedSuggestionProvider.suggest(
+				dialogueManager.getTrees().stream()
+					.map(t -> t.getId().toString())
+					.collect(Collectors.toSet()),
+				builder
+			);
+	}
+
+	public void onRegisterCommands(RegisterCommandsEvent event) {
+		EngineCommandTree.register(event.getDispatcher(), build(event.getBuildContext()));
 	}
 
 	@Override
@@ -46,7 +55,7 @@ public class DialogueCommand implements EngineCommand {
 			.then(Commands.literal("start")
 				.requires(this::isGamemaster)
 				.then(Commands.argument("tree", IdentifierArgument.id())
-					.suggests(TREE_SUGGESTIONS)
+					.suggests(treeSuggestions)
 					.executes(ctx -> startForSelf(ctx, DialogueDisplayMode.SCREEN))
 					.then(Commands.literal("screen")
 						.executes(ctx -> startForSelf(ctx, DialogueDisplayMode.SCREEN))
@@ -86,7 +95,7 @@ public class DialogueCommand implements EngineCommand {
 	}
 
 	private void startDialogue(CommandContext<CommandSourceStack> ctx, ServerPlayer target, Identifier treeId, DialogueDisplayMode mode) {
-		var mgr = Common.getDialogueManager();
+		var mgr = dialogueManager;
 		var tree = mgr.getTree(treeId);
 		if (tree == null) {
 			sendFailure(ctx, "Dialogue tree not found: " + treeId);
@@ -98,7 +107,7 @@ public class DialogueCommand implements EngineCommand {
 
 	private int advance(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		var player = getPlayer(ctx);
-		var mgr = Common.getDialogueManager();
+		var mgr = dialogueManager;
 		if (!mgr.hasActiveSession(player)) {
 			sendFailure(ctx, "No active dialogue.");
 			return 0;
@@ -110,7 +119,7 @@ public class DialogueCommand implements EngineCommand {
 	private int selectOption(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		var player = getPlayer(ctx);
 		var index = IntegerArgumentType.getInteger(ctx, "index") - 1;
-		var mgr = Common.getDialogueManager();
+		var mgr = dialogueManager;
 		var session = mgr.getSession(player);
 		if (session == null || session.isEnded()) {
 			sendFailure(ctx, "No active dialogue.");
@@ -135,20 +144,20 @@ public class DialogueCommand implements EngineCommand {
 
 	private int endSelf(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		var player = getPlayer(ctx);
-		Common.getDialogueManager().endDialogue(player);
+		dialogueManager.endDialogue(player);
 		sendSuccess(ctx, "Dialogue ended.", true);
 		return 1;
 	}
 
 	private int endPlayer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		var player = EntityArgument.getPlayer(ctx, "player");
-		Common.getDialogueManager().endDialogue(player);
+		dialogueManager.endDialogue(player);
 		sendSuccess(ctx, "Ended dialogue for " + player.getName().getString(), true);
 		return 1;
 	}
 
 	private int listTrees(CommandContext<CommandSourceStack> ctx) {
-		var trees = Common.getDialogueManager().getTrees();
+		var trees = dialogueManager.getTrees();
 		if (trees.isEmpty()) {
 			sendInfo(ctx, "No dialogue trees registered.");
 		} else {

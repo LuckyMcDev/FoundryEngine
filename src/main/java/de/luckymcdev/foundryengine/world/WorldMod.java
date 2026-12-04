@@ -8,6 +8,7 @@ import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundSpawnE
 import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundTeleportPacket;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
+import de.luckymcdev.foundryengine.world.server.command.BlockToDisplayCommand;
 import de.luckymcdev.foundryengine.world.common.level.util.TransientChunkGenerator;
 import de.luckymcdev.foundryengine.world.common.level.util.VoidChunkGenerator;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +29,7 @@ public class WorldMod implements EngineModPart {
 			return;
 		}
 		this.wire(modBus);
+		bus().addListener(new BlockToDisplayCommand()::onRegisterCommands);
 		modBus.addListener(EventPriority.LOWEST, this::onRegisterChunkGenerators);
 	}
 

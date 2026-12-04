@@ -214,7 +214,7 @@ public class EngineMod {
 	}
 
 	private void onRegisterCommands(RegisterCommandsEvent event) {
-		FoundryCommands.registerAll(event.getDispatcher(), event.getBuildContext());
+		FoundryCommands.registerCore(event.getDispatcher(), event.getBuildContext());
 	}
 
 }

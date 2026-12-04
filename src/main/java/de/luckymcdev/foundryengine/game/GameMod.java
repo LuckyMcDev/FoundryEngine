@@ -6,15 +6,13 @@ import de.luckymcdev.foundryengine.event.common.GameEvents;
 import de.luckymcdev.foundryengine.game.common.GameManager;
 import de.luckymcdev.foundryengine.game.common.stage.GameStageHandler;
 import de.luckymcdev.foundryengine.game.common.stage.table.StageTableManager;
+import de.luckymcdev.foundryengine.game.server.command.StageCommand;
+import de.luckymcdev.foundryengine.game.server.command.TestCommand;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @Mod(GameMod.MODID)
 public final class GameMod implements EngineModPart {
@@ -28,8 +26,10 @@ public final class GameMod implements EngineModPart {
 		this.wire(modBus);
 		var gameManager = Common.getManagers().register(new GameManager());
 		var gameStageHandler = Common.getManagers().register(new GameStageHandler());
-		Common.getManagers().register(new StageTableManager());
+		var stageTableManager = Common.getManagers().register(new StageTableManager());
 		var b = bus();
+		b.addListener(new StageCommand(gameStageHandler, stageTableManager)::onRegisterCommands);
+		b.addListener(new TestCommand()::onRegisterCommands);
 		GameEvents.Internal.register(b);
 		gameStageHandler.register(modBus);
 
