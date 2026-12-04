@@ -125,11 +125,13 @@ dependencies {
 			"26.1.2" -> {
 				// 26.1 needs special handling as the sc version is not the same as the version that imguimc needs (26.1.2 vs 26.1)
 				runtimeOnly(fletchingTable.modrinth("jei", version, "neoforge"))
+				runtimeOnly(fletchingTable.modrinth("spark", version, "neoforge"))
 				compileOnly("foundry.imguimc:imguimc-neoforge-${scVersion}:${property("lib.imguimc")}")
 				runtimeOnly("foundry.imguimc:imguimc-neoforge-${scVersion}:${property("lib.imguimc")}")
 			}
 			"26.2" -> {
 				runtimeOnly(fletchingTable.modrinth("jei", version, "neoforge"))
+				runtimeOnly(fletchingTable.modrinth("spark", version, "neoforge"))
 				compileOnly("foundry.imguimc:imguimc-neoforge-${version}:${property("lib.imguimc")}")
 				runtimeOnly("foundry.imguimc:imguimc-neoforge-${version}:${property("lib.imguimc")}")
 			}
