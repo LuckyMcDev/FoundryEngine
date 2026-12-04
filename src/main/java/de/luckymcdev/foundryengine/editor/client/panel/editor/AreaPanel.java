@@ -7,15 +7,17 @@ import de.luckymcdev.foundryengine.area.common.AreaManager;
 import de.luckymcdev.foundryengine.area.common.BlockArea;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
+import de.luckymcdev.foundryengine.editor.client.popup.PopUp;
+import de.luckymcdev.foundryengine.imgui.client.ImColorVariant;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.editor.AreaPacket;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import imgui.ImGui;
-import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiColorEditFlags;
 import imgui.flag.ImGuiInputTextFlags;
-import imgui.flag.ImGuiMouseCursor;
+import imgui.flag.ImGuiPopupFlags;
+import imgui.flag.ImGuiWindowFlags;
 import imgui.type.ImBoolean;
 import imgui.type.ImInt;
 import imgui.type.ImString;
@@ -31,19 +33,24 @@ public class AreaPanel extends Panel {
 	public static final AreaPanel INSTANCE = new AreaPanel();
 
 	private static final float LEFT_PANEL_WIDTH = 240.0f;
-	private static final float CREATE_FORM_MIN_HEIGHT = 90.0f;
-	private static final float CREATE_FORM_MAX_HEIGHT = 500.0f;
-	private static final float SPLITTER_HEIGHT = 6.0f;
 	private final ImString newAreaName = new ImString(64);
 	private final ImInt areaSizeX = new ImInt(5);
 	private final ImInt areaSizeY = new ImInt(4);
 	private final ImInt areaSizeZ = new ImInt(5);
 	private final ImInt areaOffsetY = new ImInt(0);
-	private final ImBoolean showCreateForm = new ImBoolean(false);
 	private final ImBoolean creatingBlockArea = new ImBoolean(false);
 	private float[] newAreaColor;
 	private int selectedIndex = -1;
-	private float createFormHeight = 240.0f;
+	private final PopUp createAreaPopup = new PopUp(
+		Common.id("area_create"), "Create Area", true,
+		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
+	) {
+		@Override
+		public void content() {
+			renderCreateForm();
+		}
+	};
+	private final List<PopUp> popups = List.of(createAreaPopup);
 
 	private AreaPanel() {
 		super(new Builder(Common.id("area_panel"))
@@ -62,22 +69,21 @@ public class AreaPanel extends Panel {
 		renderMenuBar();
 		ImGui.separator();
 
-		if (showCreateForm.get()) {
-			renderCreateForm();
-			ImGui.separator();
-		}
-
 		List<Area> areas = getAreas();
-		renderLeftPanel(areas);
+		renderLeftPanel(g, areas);
 		ImGui.sameLine();
-		renderRightPanel(areas);
+		renderRightPanel(g, areas);
+	}
+
+	public List<PopUp> getPopups() {
+		return popups;
 	}
 
 	private void renderMenuBar() {
 		menuBar(() -> {
 			if (ImGui.menuItem(ImIcons.PLUS + " New")) {
 				resetCreateForm();
-				showCreateForm.set(true);
+				createAreaPopup.open();
 			}
 			if (ImGui.menuItem(ImIcons.ROTATE_RIGHT + " Sync")) {
 				Common.getNetworkManager().sendToServer(AreaPacket.requestSync());
@@ -97,13 +103,9 @@ public class AreaPanel extends Panel {
 	}
 
 	private void renderCreateForm() {
-		ImGui.beginChild("##create_area_form", 0, createFormHeight, true);
-
 		ImGui.textColored(0.6f, 0.85f, 1.0f, 1.0f, ImIcons.PLUS + " Create New Area");
-		ImGui.spacing();
-
-		ImGui.setNextItemWidth(-1);
-		ImGui.inputTextWithHint("##newname", "area_name (or namespace:path)", newAreaName,
+		ImGui.setNextItemWidth(300);
+		ImGui.inputTextWithHint("Name", "area_name (or namespace:path)", newAreaName,
 			ImGuiInputTextFlags.EnterReturnsTrue);
 
 		ImGui.checkbox("Single Block", creatingBlockArea);
@@ -123,11 +125,10 @@ public class AreaPanel extends Panel {
 			ImGui.sameLine();
 			ImGui.setNextItemWidth(80);
 			ImGui.inputInt("Z##sizeZ", areaSizeZ);
-
-			ImGui.setNextItemWidth(80);
-			ImGui.inputInt("Y-offset##offsetY", areaOffsetY);
 		}
 
+		ImGui.setNextItemWidth(100);
+		ImGui.inputInt("Y-offset##offsetY", areaOffsetY);
 		ImGui.colorEdit3("Color##newAreaColor", newAreaColor);
 
 		ImGui.spacing();
@@ -135,135 +136,100 @@ public class AreaPanel extends Panel {
 			&& (creatingBlockArea.get() || (areaSizeX.get() > 0 && areaSizeY.get() > 0 && areaSizeZ.get() > 0));
 
 		ImGui.beginDisabled(!validInput);
-		boolean createClicked = ImGui.button("Create", 120, 0);
-		ImGui.endDisabled();
+		boolean createClicked;
+		try {
+			createClicked = ImGui.button("Create", 140, 0);
+		} finally {
+			ImGui.endDisabled();
+		}
 
-		if (createClicked && validInput) {
+		if (createClicked) {
 			createArea(newAreaName.get().trim());
-			showCreateForm.set(false);
+			createAreaPopup.close();
 		}
 
 		ImGui.sameLine();
-		if (ImGui.button("Cancel", 120, 0)) {
-			showCreateForm.set(false);
+		if (ImGui.button("Cancel", 140, 0)) {
+			createAreaPopup.close();
 		}
-
-		ImGui.endChild();
-
-		renderCreateFormSplitter();
 	}
 
-	private void renderCreateFormSplitter() {
-		ImGui.pushStyleColor(ImGuiCol.Button, 0.0f, 0.0f, 0.0f, 0.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 1.0f, 1.0f, 1.0f, 0.15f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonActive, 1.0f, 1.0f, 1.0f, 0.25f);
+	private void renderLeftPanel(ImGraphicsExtractor g, List<Area> areas) {
+		g.scrollableRegion("##area_list", LEFT_PANEL_WIDTH, 0, true, () -> {
+			if (areas.isEmpty()) {
+				g.emptyState("No areas.");
+			} else {
+				for (int i = 0; i < areas.size(); i++) {
+					int index = i;
+					Area a = areas.get(i);
+					boolean sel = (i == selectedIndex);
 
-		ImGui.button("##create_form_splitter", -1, SPLITTER_HEIGHT);
+					g.withId(i, () -> {
+						Color color = a.color();
+						ImGui.colorButton("##area_color",
+							color.r(), color.g(), color.b(), color.a(),
+							ImGuiColorEditFlags.NoTooltip | ImGuiColorEditFlags.NoDragDrop | ImGuiColorEditFlags.NoAlpha, 12, 12);
+						ImGui.sameLine();
 
-		if (ImGui.isItemHovered() || ImGui.isItemActive()) {
-			ImGui.setMouseCursor(ImGuiMouseCursor.ResizeNS);
-		}
-		if (ImGui.isItemActive()) {
-			float deltaY = ImGui.getIO().getMouseDeltaY();
-			createFormHeight += deltaY;
-			if (createFormHeight < CREATE_FORM_MIN_HEIGHT) {
-				createFormHeight = CREATE_FORM_MIN_HEIGHT;
-			}
-			if (createFormHeight > CREATE_FORM_MAX_HEIGHT) {
-				createFormHeight = CREATE_FORM_MAX_HEIGHT;
-			}
-		}
-
-		ImGui.popStyleColor(3);
-	}
-
-	private void renderLeftPanel(List<Area> areas) {
-		ImGui.beginChild("##area_list", LEFT_PANEL_WIDTH, 0, true);
-
-		if (areas.isEmpty()) {
-			ImGui.textDisabled("No areas.");
-		} else {
-			float availWidth = ImGui.getContentRegionAvailX();
-
-			for (int i = 0; i < areas.size(); i++) {
-				Area a = areas.get(i);
-				boolean sel = (i == selectedIndex);
-
-				ImGui.pushID(i);
-				Color color = a.color();
-				ImGui.colorButton("##area_color",
-					color.r(), color.g(), color.b(), color.a(),
-					ImGuiColorEditFlags.NoTooltip | ImGuiColorEditFlags.NoDragDrop, 12, 12);
-				ImGui.sameLine();
-
-				String label = a.id() + "##area_" + i;
-				// Stretch the selectable to fill remaining width so long IDs
-				// get full click area and aren't visually clipped by sameLine().
-				float selectableWidth = ImGui.getContentRegionAvailX();
-				if (ImGui.selectable(label, sel, 0, selectableWidth, 0)) {
-					selectedIndex = sel ? -1 : i;
+						String label = a.id() + "##area_" + index;
+						float selectableWidth = ImGui.getContentRegionAvailX();
+						if (ImGui.selectable(label, sel, 0, selectableWidth, 0)) {
+							selectedIndex = sel ? -1 : index;
+						}
+					});
 				}
-				ImGui.popID();
 			}
-		}
-
-		ImGui.endChild();
+		});
 	}
 
-	private void renderRightPanel(List<Area> areas) {
-		ImGui.beginChild("##area_detail", 0, 0, false);
-
-		if (selectedIndex < 0 || selectedIndex >= areas.size()) {
-			ImGui.textDisabled("Select an area on the left.");
-			ImGui.endChild();
-			return;
-		}
-
-		Area area = areas.get(selectedIndex);
-
-		ImGui.textWrapped(area.id().toString());
-		ImGui.separator();
-
-		ImGui.text("Dimension: " + area.dimension().identifier());
-		ImGui.spacing();
-
-		var b = area.bounds();
-		ImGui.text(String.format("Min: (%.0f, %.0f, %.0f)", b.minX, b.minY, b.minZ));
-		ImGui.text(String.format("Max: (%.0f, %.0f, %.0f)", b.maxX, b.maxY, b.maxZ));
-		ImGui.text(String.format("Size: %.0f x %.0f x %.0f",
-			b.maxX - b.minX, b.maxY - b.minY, b.maxZ - b.minZ));
-
-		ImGui.spacing();
-		Color color = area.color();
-		float[] col = {color.r(), color.g(), color.b(), color.a()};
-		ImGui.colorEdit4("##area_detail_color", col, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoPicker);
-		ImGui.sameLine();
-		ImGui.text("Color");
-
-		ImGui.spacing();
-
-		Map<String, Identifier> links = area.linkedAreas();
-		if (!links.isEmpty()) {
-			ImGui.text("Linked Areas:");
-			ImGui.indent();
-			for (var entry : links.entrySet()) {
-				ImGui.textWrapped(entry.getKey() + " -> " + entry.getValue());
+	private void renderRightPanel(ImGraphicsExtractor g, List<Area> areas) {
+		g.scrollableRegion("##area_detail", 0, 0, false, () -> {
+			if (selectedIndex < 0 || selectedIndex >= areas.size()) {
+				g.emptyState("Select an area on the left.");
+				return;
 			}
-			ImGui.unindent();
+
+			Area area = areas.get(selectedIndex);
+
+			ImGui.textWrapped(area.id().toString());
+			ImGui.separator();
+
+			ImGui.text("Dimension: " + area.dimension().identifier());
 			ImGui.spacing();
-		}
 
-		ImGui.pushStyleColor(ImGuiCol.Button, 0.55f, 0.10f, 0.10f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.70f, 0.15f, 0.15f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.45f, 0.08f, 0.08f, 1.0f);
-		if (ImGui.button(ImIcons.TRASH + " Delete " + area.id())) {
-			Common.getNetworkManager().sendToServer(AreaPacket.remove(area.id()));
-			selectedIndex = -1;
-			setStatus("Deleted: " + area.id());
-		}
-		ImGui.popStyleColor(3);
+			var b = area.bounds();
+			ImGui.text(String.format("Min: (%.0f, %.0f, %.0f)", b.minX, b.minY, b.minZ));
+			ImGui.text(String.format("Max: (%.0f, %.0f, %.0f)", b.maxX, b.maxY, b.maxZ));
+			ImGui.text(String.format("Size: %.0f x %.0f x %.0f",
+				b.maxX - b.minX, b.maxY - b.minY, b.maxZ - b.minZ));
 
-		ImGui.endChild();
+			ImGui.spacing();
+			Color color = area.color();
+			float[] col = {color.r(), color.g(), color.b(), color.a()};
+			ImGui.colorEdit4("##area_detail_color", col,
+				ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoPicker | ImGuiColorEditFlags.NoAlpha);
+			ImGui.sameLine();
+			ImGui.text("Color");
+
+			ImGui.spacing();
+
+			Map<String, Identifier> links = area.linkedAreas();
+			if (!links.isEmpty()) {
+				ImGui.text("Linked Areas:");
+				ImGui.indent();
+				for (var entry : links.entrySet()) {
+					ImGui.textWrapped(entry.getKey() + " -> " + entry.getValue());
+				}
+				ImGui.unindent();
+				ImGui.spacing();
+			}
+
+			if (g.button(ImIcons.TRASH + " Delete " + area.id(), ImColorVariant.RED)) {
+				Common.getNetworkManager().sendToServer(AreaPacket.remove(area.id()));
+				selectedIndex = -1;
+				setStatus("Deleted: " + area.id());
+			}
+		});
 	}
 
 	private List<Area> getAreas() {

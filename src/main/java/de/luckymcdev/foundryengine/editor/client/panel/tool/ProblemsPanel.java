@@ -57,18 +57,18 @@ public class ProblemsPanel extends Panel {
 					String message = errEntry.getValue();
 					ImGui.text("  " + line);
 					ImGui.sameLine();
-					ImGui.pushStyleColor(ImGuiCol.Text, 0.8f, 0.2f, 0.2f, 1.0f);
-					if (ImGui.selectable(message + "##" + bufferId + "_" + line, false, ImGuiSelectableFlags.SpanAllColumns)) {
-						navigateToLine(bufferId, line);
-					}
-					ImGui.popStyleColor();
+					g.withStyleColor(ImGuiCol.Text, 0.8f, 0.2f, 0.2f, 1.0f, () -> {
+						if (ImGui.selectable(message + "##" + bufferId + "_" + line, false, ImGuiSelectableFlags.SpanAllColumns)) {
+							navigateToLine(bufferId, line);
+						}
+					});
 				}
 				ImGui.treePop();
 			}
 		}
 
 		if (!anyErrors) {
-			ImGui.textColored(0.5f, 0.5f, 0.5f, 1.0f, "No problems detected");
+			g.emptyState("No problems detected");
 		}
 	}
 

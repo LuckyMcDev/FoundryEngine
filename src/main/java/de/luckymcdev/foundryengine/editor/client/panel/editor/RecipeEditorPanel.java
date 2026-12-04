@@ -62,14 +62,13 @@ public class RecipeEditorPanel extends Panel {
 
 	@Override
 	public void content(ImGraphicsExtractor g) {
-		renderTypeSelector();
-		ImGui.separator();
-		renderIdInput();
-		ImGui.spacing();
-		renderRecipeGrid();
-		renderConfigFields();
-		ImGui.separator();
-		renderCodePreview();
+		g.section("Recipe", () -> {
+			renderTypeSelector();
+			renderIdInput();
+		});
+		g.section("Recipe Layout", this::renderRecipeGrid);
+		g.section("Options", this::renderConfigFields);
+		g.section("Generated Code", () -> renderCodePreview(g));
 	}
 
 	private void renderTypeSelector() {
@@ -224,7 +223,7 @@ public class RecipeEditorPanel extends Panel {
 		ImGui.inputText("##group", groupInput);
 	}
 
-	private void renderCodePreview() {
+	private void renderCodePreview(ImGraphicsExtractor g) {
 		ImGui.text("Generated Groovy Code");
 		ImGui.sameLine();
 		if (ImGui.button(ImIcons.CLIPBOARD + " Copy Code")) {
@@ -237,13 +236,13 @@ public class RecipeEditorPanel extends Panel {
 		}
 
 		String code = generateCode();
-		ImGui.pushStyleVar(ImGuiStyleVar.FramePadding, 8, 8);
-		ImGui.pushStyleColor(ImGuiCol.FrameBg, 0xFF1E1E1E);
-		ImGui.inputTextMultiline("##code_preview", new ImString(code, code.length() + 1024),
-			ImGui.getContentRegionAvailX(), Math.min(300, ImGui.getContentRegionAvailY()),
-			ImGuiInputTextFlags.ReadOnly);
-		ImGui.popStyleColor();
-		ImGui.popStyleVar();
+		g.withStack(() -> {
+			g.setStyleVar(ImGuiStyleVar.FramePadding, 8, 8);
+			g.setStyleCol(ImGuiCol.FrameBg, 0xFF1E1E1E);
+			ImGui.inputTextMultiline("##code_preview", new ImString(code, code.length() + 1024),
+				ImGui.getContentRegionAvailX(), Math.min(300, ImGui.getContentRegionAvailY()),
+				ImGuiInputTextFlags.ReadOnly);
+		});
 	}
 
 	private String generateCode() {

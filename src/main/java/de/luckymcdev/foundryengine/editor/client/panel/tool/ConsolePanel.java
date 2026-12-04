@@ -69,11 +69,7 @@ public class ConsolePanel extends Panel {
 
 		g.scrollableRegion("##scrollingRegion", 0, -ImGui.getFrameHeightWithSpacing(), false, () -> {
 			for (LogEntry entry : logsToRender) {
-				boolean hasColor = pushLevelColor(entry.level());
-				ImGui.textUnformatted(entry.format());
-				if (hasColor) {
-					ImGui.popStyleColor();
-				}
+				renderLogEntry(g, entry);
 			}
 
 			if (autoScroll && ImGui.getScrollY() >= ImGui.getScrollMaxY()) {
@@ -144,23 +140,27 @@ public class ConsolePanel extends Panel {
 		}
 	}
 
-	private boolean pushLevelColor(Level level) {
-		int levelInt = level.intLevel();
+	private void renderLogEntry(ImGraphicsExtractor g, LogEntry entry) {
+		int level = entry.level().intLevel();
+		if (level == Level.INFO.intLevel()) {
+			ImGui.textUnformatted(entry.format());
+			return;
+		}
 
-		if (levelInt <= Level.ERROR.intLevel()) {
-			ImGui.pushStyleColor(ImGuiCol.Text, 1.0f, 0.33f, 0.33f, 1.0f);
-			return true;
-		} else if (levelInt == Level.WARN.intLevel()) {
-			ImGui.pushStyleColor(ImGuiCol.Text, 1.0f, 0.82f, 0.0f, 1.0f);
-			return true;
-		} else if (levelInt == Level.INFO.intLevel()) {
-			return false;
-		} else if (levelInt == Level.DEBUG.intLevel()) {
-			ImGui.pushStyleColor(ImGuiCol.Text, 0.44f, 0.85f, 1.0f, 1.0f);
-			return true;
-		} else {
-			ImGui.pushStyleColor(ImGuiCol.Text, 0.55f, 0.55f, 0.55f, 1.0f);
-			return true;
+		g.pushStack();
+		try {
+			if (level <= Level.ERROR.intLevel()) {
+				g.setStyleCol(ImGuiCol.Text, 1.0f, 0.33f, 0.33f, 1.0f);
+			} else if (level == Level.WARN.intLevel()) {
+				g.setStyleCol(ImGuiCol.Text, 1.0f, 0.82f, 0.0f, 1.0f);
+			} else if (level == Level.DEBUG.intLevel()) {
+				g.setStyleCol(ImGuiCol.Text, 0.44f, 0.85f, 1.0f, 1.0f);
+			} else {
+				g.setStyleCol(ImGuiCol.Text, 0.55f, 0.55f, 0.55f, 1.0f);
+			}
+			ImGui.textUnformatted(entry.format());
+		} finally {
+			g.popStack();
 		}
 	}
 }

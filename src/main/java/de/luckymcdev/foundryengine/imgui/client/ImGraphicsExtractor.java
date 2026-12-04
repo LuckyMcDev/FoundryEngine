@@ -15,9 +15,8 @@ import imgui.flag.ImGuiColorEditFlags;
 import imgui.flag.ImGuiInputTextFlags;
 import imgui.flag.ImGuiStyleVar;
 import imgui.flag.ImGuiTreeNodeFlags;
+import imgui.flag.ImGuiWindowFlags;
 import imgui.type.ImBoolean;
-import it.unimi.dsi.fastutil.floats.FloatArrayList;
-import it.unimi.dsi.fastutil.floats.FloatList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -32,6 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.function.Function;
+import java.util.function.BooleanSupplier;
 
 
 public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorConsumer {
@@ -143,6 +143,15 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 		pushStack();
 	}
 
+	public void withStack(Runnable content) {
+		pushStack();
+		try {
+			content.run();
+		} finally {
+			popStack();
+		}
+	}
+
 	public void popStack() {
 		if (stack == null) {
 			throw new RuntimeException("popStack() called without a matching pushStack()");
@@ -160,16 +169,76 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 			imgui.internal.ImGui.popItemFlag();
 		}
 
-		if (stack.pushedFontScales != null) {
-			var font = ImGui.getFont();
-
-			for (int i = stack.pushedFontScales.size() - 1; i >= 0; i--) {
-				font.setScale(stack.pushedFontScales.getFloat(i));
-				ImGui.popFont();
-			}
+		for (int i = 0; i < stack.pushedFonts; i++) {
+			ImGui.popFont();
 		}
 
 		stack = stack.parent;
+	}
+
+	public void withId(String id, Runnable content) {
+		ImGui.pushID(id);
+		try {
+			content.run();
+		} finally {
+			ImGui.popID();
+		}
+	}
+
+	public void withId(int id, Runnable content) {
+		ImGui.pushID(id);
+		try {
+			content.run();
+		} finally {
+			ImGui.popID();
+		}
+	}
+
+	public void withGroup(Runnable content) {
+		ImGui.beginGroup();
+		try {
+			content.run();
+		} finally {
+			ImGui.endGroup();
+		}
+	}
+
+	public void withDisabled(boolean disabled, Runnable content) {
+		withDisabled(disabled, () -> {
+			content.run();
+			return false;
+		});
+	}
+
+	public boolean withDisabled(boolean disabled, BooleanSupplier content) {
+		if (disabled) {
+			ImGui.beginDisabled();
+		}
+		try {
+			return content.getAsBoolean();
+		} finally {
+			if (disabled) {
+				ImGui.endDisabled();
+			}
+		}
+	}
+
+	public void withStyleColor(int color, int argb, Runnable content) {
+		ImGui.pushStyleColor(color, argb);
+		try {
+			content.run();
+		} finally {
+			ImGui.popStyleColor();
+		}
+	}
+
+	public void withStyleColor(int color, float red, float green, float blue, float alpha, Runnable content) {
+		ImGui.pushStyleColor(color, red, green, blue, alpha);
+		try {
+			content.run();
+		} finally {
+			ImGui.popStyleColor();
+		}
 	}
 
 	public int getStackDepth() {
@@ -222,34 +291,26 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 	}
 
 	public void setFontScale(float scale) {
-		var font = ImGui.getFont();
-		ImGui.pushFont(font, 0.0F);
-		ImGui.setWindowFontScale(scale);
-
-		if (stack.pushedFontScales == null) {
-			stack.pushedFontScales = new FloatArrayList(1);
-		}
-
-		stack.pushedFontScales.add(stack.currentFontScale);
-		stack.currentFontScale = scale;
+		ImGui.pushFont(ImGui.getFont(), ImGui.getFontSize() * scale);
+		stack.pushedFonts++;
 	}
 
 	public void redTextIf(String text, boolean condition) {
 		if (condition) {
-			pushStack();
-			setErrorText();
-			ImGui.text(text);
-			popStack();
+			withStack(() -> {
+				setErrorText();
+				ImGui.text(text);
+			});
 		} else {
 			ImGui.text(text);
 		}
 	}
 
 	public void smallText(String text) {
-		pushStack();
-		setFontScale(0.75F);
-		ImGui.text(text);
-		popStack();
+		withStack(() -> {
+			setFontScale(0.75F);
+			ImGui.text(text);
+		});
 	}
 
 	public boolean button(String label, @Nullable ImColorVariant variant) {
@@ -257,58 +318,55 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 	}
 
 	public boolean button(String label, @Nullable ImColorVariant variant, float width) {
-		if (variant != null) {
-			pushStack();
-			setButton(variant);
+		if (variant == null) {
+			return ImGui.button(label, width, 0.0F);
 		}
-		boolean clicked = ImGui.button(label, width, 0.0F);
-		if (variant != null) {
-			popStack();
-		}
-		return clicked;
+		return withButtonVariant(variant, () -> ImGui.button(label, width, 0.0F));
 	}
 
 	public boolean smallButton(String label, @Nullable ImColorVariant variant) {
-		if (variant != null) {
-			pushStack();
-			setButton(variant);
+		if (variant == null) {
+			return ImGui.smallButton(label);
 		}
-		boolean clicked = ImGui.smallButton(label);
-		if (variant != null) {
-			popStack();
-		}
-		return clicked;
+		return withButtonVariant(variant, () -> ImGui.smallButton(label));
 	}
 
 	public boolean iconButton(ImIcon icon, String id, String tooltip, @Nullable ImColorVariant variant) {
-		if (variant != null) {
-			pushStack();
-			setButton(variant);
-		}
-		boolean clicked = ImGui.button(icon(icon) + id);
-		if (variant != null) {
-			popStack();
-		}
+		boolean clicked = variant == null
+			? ImGui.button(icon(icon) + id)
+			: withButtonVariant(variant, () -> ImGui.button(icon(icon) + id));
 		if (ImGui.isItemHovered() && tooltip != null && !tooltip.isEmpty()) {
 			ImGui.setTooltip(tooltip);
 		}
 		return clicked;
 	}
 
-	public boolean collapsingHeader(String label, int flags) {
+	private boolean withButtonVariant(ImColorVariant variant, BooleanSupplier button) {
 		pushStack();
-		setStyleCol(ImGuiCol.Header, 0, 0, 0, 255);
-		boolean open = ImGui.collapsingHeader(label, flags);
-		popStack();
-		return open;
+		try {
+			setButton(variant);
+			return button.getAsBoolean();
+		} finally {
+			popStack();
+		}
+	}
+
+	public boolean collapsingHeader(String label, int flags) {
+		return withHeaderStyle(() -> ImGui.collapsingHeader(label, flags));
 	}
 
 	public boolean collapsingHeader(String label, ImBoolean visible, int flags) {
+		return withHeaderStyle(() -> ImGui.collapsingHeader(label, visible, flags));
+	}
+
+	private boolean withHeaderStyle(BooleanSupplier header) {
 		pushStack();
-		setStyleCol(ImGuiCol.Header, 0, 0, 0, 255);
-		boolean open = ImGui.collapsingHeader(label, visible, flags);
-		popStack();
-		return open;
+		try {
+			setStyleCol(ImGuiCol.Header, 0, 0, 0, 255);
+			return header.getAsBoolean();
+		} finally {
+			popStack();
+		}
 	}
 
 	public <E> boolean combo(String label, Object[] selected, String noneLabel, Iterable<? extends E> options, Function<E, String> nameFunction) {
@@ -360,9 +418,10 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 	}
 
 	public void displayIcon(ImIcon icon) {
-		ImGui.setWindowFontScale(2.0f);
-		ImGui.text(icon.iconText(""));
-		ImGui.setWindowFontScale(1.0f);
+		withStack(() -> {
+			setFontScale(2.0f);
+			ImGui.text(icon.iconText(""));
+		});
 	}
 
 	public void textCentered(String text, float width) {
@@ -401,12 +460,27 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 	}
 
 	public void section(String title) {
-		ImGui.textColored(0xFF00AAFF, title);
+		ImGui.textColored(getColor(ImGuiCol.CheckMark), title);
 		ImGui.separator();
+	}
+
+	public void section(String title, Runnable content) {
+		section(title);
+		try {
+			content.run();
+		} finally {
+			ImGui.spacing();
+		}
 	}
 
 	public void sectionLabel(String text) {
 		ImGui.textDisabled(text);
+		ImGui.spacing();
+	}
+
+	public void emptyState(String message) {
+		ImGui.spacing();
+		centeredMessage(message);
 		ImGui.spacing();
 	}
 
@@ -415,10 +489,18 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 	}
 
 	public void scrollableRegion(String id, float width, float height, boolean border, Runnable content) {
-		if (ImGui.beginChild(id, width, height, border)) {
-			content.run();
+		scrollableRegion(id, width, height, border, ImGuiWindowFlags.None, content);
+	}
+
+	public void scrollableRegion(String id, float width, float height, boolean border, int flags, Runnable content) {
+		boolean visible = ImGui.beginChild(id, width, height, border, flags);
+		try {
+			if (visible) {
+				content.run();
+			}
+		} finally {
+			ImGui.endChild();
 		}
-		ImGui.endChild();
 	}
 
 	public boolean collapse(String label, Runnable content) {
@@ -440,12 +522,19 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 	}
 
 	public void treeSection(String label, Runnable body) {
+		treeSection(label, label, body);
+	}
+
+	public void treeSection(String id, String label, Runnable body) {
 		int flags = ImGuiTreeNodeFlags.SpanAvailWidth
 			| ImGuiTreeNodeFlags.DefaultOpen
 			| ImGuiTreeNodeFlags.Framed;
-		if (ImGui.treeNodeEx(label, flags, label)) {
-			body.run();
-			ImGui.treePop();
+		if (ImGui.treeNodeEx(id, flags, label)) {
+			try {
+				body.run();
+			} finally {
+				ImGui.treePop();
+			}
 		}
 	}
 
@@ -470,7 +559,7 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 	public @Nullable Color colorEdit4(String label, Color current) {
 		float[] f = new float[]{current.r(), current.g(), current.b(), current.a()};
 		ImGui.setNextItemWidth(180);
-		if (ImGui.colorEdit4(label, f, ImGuiColorEditFlags.NoInputs)) {
+		if (ImGui.colorEdit4(label, f, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.AlphaPreviewHalf)) {
 			return new Color(f[0], f[1], f[2], f[3]);
 		}
 		return null;
@@ -572,7 +661,6 @@ public class ImGraphicsExtractor implements ImStyleVarConsumer, ImStyleColorCons
 		private int pushedStyle = 0;
 		private int pushedColors = 0;
 		private int pushedItemFlags = 0;
-		private float currentFontScale = 1.0F;
-		private FloatList pushedFontScales = null;
+		private int pushedFonts = 0;
 	}
 }

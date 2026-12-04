@@ -54,8 +54,11 @@ public abstract class EngineServicePanel<T extends EngineService> extends Panel 
 	public void content(ImGraphicsExtractor g) {
 		T service = getService();
 		if (service == null) {
-			ImGui.text(ImIcons.EXCLAMATION_TRIANGLE + " Service not available.");
-			ImGui.text(customNotAvailableMessage());
+			g.emptyState(ImIcons.EXCLAMATION_TRIANGLE + " Service not available.");
+			String details = customNotAvailableMessage();
+			if (!details.isEmpty()) {
+				ImGui.textDisabled(details);
+			}
 			return;
 		}
 
@@ -111,20 +114,18 @@ public abstract class EngineServicePanel<T extends EngineService> extends Panel 
 
 	protected void renderOutput(ImGraphicsExtractor g) {
 		ImGui.spacing();
-		ImGui.separator();
+		g.section("Output", () -> {
+			if (running) {
+				ImGui.textDisabled(ImIcons.SPINNER + "  Running...");
+			}
 
-		g.section("Output");
+			float availH = ImGui.getContentRegionAvailY();
+			if (availH < 60) {
+				availH = 120;
+			}
 
-		if (running) {
-			ImGui.textDisabled(ImIcons.SPINNER + "  Running...");
-		}
-
-		float availH = ImGui.getContentRegionAvailY();
-		if (availH < 60) {
-			availH = 120;
-		}
-
-		outputEditor.render("##output_editor", ImGui.getContentRegionAvailX(), availH, false);
+			outputEditor.render("##output_editor", ImGui.getContentRegionAvailX(), availH, false);
+		});
 	}
 
 	protected void run(CompletableFuture<EngineServiceResult> future, String label) {

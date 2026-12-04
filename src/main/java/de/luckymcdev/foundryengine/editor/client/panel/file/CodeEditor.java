@@ -142,16 +142,17 @@ public class CodeEditor extends Panel {
 
 		renderMenuBar();
 		handleShortcuts();
-		renderFindBar();
+		renderFindBar(g);
 		handleSyntaxCheck();
 
 		float footerHeight = ImGui.getTextLineHeightWithSpacing()
 			+ ImGui.getStyle().getItemSpacingY() + 5.0f;
 		float editorHeight = ImGui.getContentRegionAvailY() - footerHeight;
 
-		ImGui.setWindowFontScale(fontScale);
-		textEditor.render("##source", ImGui.getContentRegionAvailX(), editorHeight, false);
-		ImGui.setWindowFontScale(1.0f);
+		g.withStack(() -> {
+			g.setFontScale(fontScale);
+			textEditor.render("##source", ImGui.getContentRegionAvailX(), editorHeight, false);
+		});
 
 		syncErrors();
 
@@ -300,7 +301,7 @@ public class CodeEditor extends Panel {
 		});
 	}
 
-	private void renderFindBar() {
+	private void renderFindBar(ImGraphicsExtractor g) {
 		if (!showFind) {
 			return;
 		}
@@ -309,8 +310,8 @@ public class CodeEditor extends Panel {
 			? ImGui.getFrameHeightWithSpacing() * 2 + ImGui.getStyle().getItemSpacingY() * 2 + 6
 			: ImGui.getFrameHeightWithSpacing() + ImGui.getStyle().getItemSpacingY() + 4;
 
-		if (ImGui.beginChild("##findBar", ImGui.getContentRegionAvailX(), barHeight,
-			false, ImGuiWindowFlags.None)) {
+		g.scrollableRegion("##findBar", ImGui.getContentRegionAvailX(), barHeight,
+			false, ImGuiWindowFlags.None, () -> {
 
 			float inputWidth = 220.0f;
 
@@ -354,8 +355,7 @@ public class CodeEditor extends Panel {
 					replaceAll();
 				}
 			}
-		}
-		ImGui.endChild();
+		});
 	}
 
 	private void toggleFind(boolean withReplace) {

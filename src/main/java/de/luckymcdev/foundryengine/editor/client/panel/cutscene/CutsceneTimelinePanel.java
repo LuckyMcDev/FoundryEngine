@@ -11,6 +11,7 @@ import de.luckymcdev.foundryengine.cutscene.common.model.EffectAttachment;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
+import de.luckymcdev.foundryengine.imgui.client.ImColorVariant;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
@@ -19,7 +20,7 @@ import de.luckymcdev.foundryengine.post.PostProcessingMod;
 import de.luckymcdev.foundryengine.post.client.PostEffectManager;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import imgui.ImGui;
-import imgui.flag.ImGuiCol;
+import imgui.flag.ImGuiColorEditFlags;
 import imgui.flag.ImGuiSelectableFlags;
 import imgui.flag.ImGuiWindowFlags;
 import imgui.type.ImBoolean;
@@ -83,42 +84,37 @@ public class CutsceneTimelinePanel extends Panel {
 
 		List<Cutscene> cutscenes = CutsceneRenderer.getCutscenes();
 
-		ImGui.beginChild("##cs_tl_list", 220.0f, 0, true);
-		try {
+		g.scrollableRegion("##cs_tl_list", 220.0f, 0, true, () -> {
 			if (cutscenes.isEmpty()) {
-				ImGui.textDisabled("No cutscenes.");
+				g.emptyState("No cutscenes.");
 			} else {
 				String selectedName = CutsceneUiState.getSelectedName();
 				for (int i = 0; i < cutscenes.size(); i++) {
 					Cutscene c = cutscenes.get(i);
 					boolean sel = selectedName != null && selectedName.equals(c.getName());
 
-					ImGui.pushID(i);
-					Color color = new Color(c.getColorArgb());
-					ImGui.colorButton("##cs_color",
-						color.r(), color.g(), color.b(), color.a(),
-						0, 12, 12);
-					ImGui.sameLine();
+					g.withId(i, () -> {
+						Color color = new Color(c.getColorArgb());
+						ImGui.colorButton("##cs_color",
+							color.r(), color.g(), color.b(), color.a(),
+							ImGuiColorEditFlags.NoAlpha, 12, 12);
+						ImGui.sameLine();
 
-					if (ImGui.selectable(c.getName() + "##cs", sel, ImGuiSelectableFlags.None)) {
-						CutsceneUiState.setSelected(c);
-						selectedAttachmentIndex.set(-1);
-					}
-					ImGui.popID();
+						if (ImGui.selectable(c.getName() + "##cs", sel, ImGuiSelectableFlags.None)) {
+							CutsceneUiState.setSelected(c);
+							selectedAttachmentIndex.set(-1);
+						}
+					});
 				}
 			}
-		} finally {
-			ImGui.endChild();
-		}
+		});
 
 		ImGui.sameLine();
 
-		// Right: timeline + effects for selected cutscene
-		ImGui.beginChild("##cs_tl_right", 0, 0, false);
-		try {
+		g.scrollableRegion("##cs_tl_right", 0, 0, false, () -> {
 			Cutscene selected = CutsceneUiState.getSelectedCutscene();
 			if (selected == null) {
-				ImGui.textDisabled("Select a cutscene on the left (or in the Cutscenes panel).");
+				g.emptyState("Select a cutscene on the left (or in the Cutscenes panel).");
 				Client.getCutsceneManager().clearPreview();
 				return;
 			}
@@ -127,16 +123,14 @@ public class CutsceneTimelinePanel extends Panel {
 
 			int totalTicks = getTotalTicks(selected);
 			ImGui.separator();
-			renderNodeControls(selected);
+			renderNodeControls(g, selected);
 
 			ImGui.separator();
-			renderTimelineStrip(selected, totalTicks);
+			renderTimelineStrip(g, selected, totalTicks);
 
 			ImGui.separator();
-			renderEffectsEditor(selected, totalTicks);
-		} finally {
-			ImGui.endChild();
-		}
+			renderEffectsEditor(g, selected, totalTicks);
+		});
 	}
 
 	private void renderMenuBar() {
@@ -229,7 +223,7 @@ public class CutsceneTimelinePanel extends Panel {
 		applyPreviewCamera(c, total);
 	}
 
-	private void renderNodeControls(Cutscene c) {
+	private void renderNodeControls(ImGraphicsExtractor g, Cutscene c) {
 		Minecraft mc = Minecraft.getInstance();
 		int nodes = c.getAnchorPointCount();
 		ImGui.textDisabled("Nodes: " + nodes + "  |  Splines: " + c.path.splines.size());
@@ -247,10 +241,7 @@ public class CutsceneTimelinePanel extends Panel {
 
 		ImGui.spacing();
 
-		ImGui.pushStyleColor(ImGuiCol.Button, 0.55f, 0.25f, 0.10f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.70f, 0.35f, 0.15f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.45f, 0.20f, 0.08f, 1.0f);
-		if (ImGui.button(ImIcons.MINUS + " Start##cs_node_rm_start")) {
+		if (g.button(ImIcons.MINUS + " Start##cs_node_rm_start", ImColorVariant.ORANGE)) {
 			boolean deleted = Client.getCutsceneEditor().removeFirstNode(c);
 			if (deleted) {
 				CutsceneUiState.setSelected(null);
@@ -260,7 +251,7 @@ public class CutsceneTimelinePanel extends Panel {
 			}
 		}
 		ImGui.sameLine();
-		if (ImGui.button(ImIcons.MINUS + " End##cs_node_rm_end")) {
+		if (g.button(ImIcons.MINUS + " End##cs_node_rm_end", ImColorVariant.ORANGE)) {
 			boolean deleted = Client.getCutsceneEditor().removeLastNode(c);
 			if (deleted) {
 				CutsceneUiState.setSelected(null);
@@ -269,8 +260,6 @@ public class CutsceneTimelinePanel extends Panel {
 				sendChatStatus("Last node removed.");
 			}
 		}
-		ImGui.popStyleColor(3);
-
 		ImGui.spacing();
 
 		if (nodes == 2) {
@@ -290,27 +279,25 @@ public class CutsceneTimelinePanel extends Panel {
 			// ensureAnchorRotations was called; sync
 		}
 		for (int ni = 0; ni < nodes && ni < holdTicks.size(); ni++) {
-			ImGui.pushID("hold_" + ni);
-			ImGui.setNextItemWidth(80);
-			int ht = holdTicks.get(ni);
-			ImInt htInput = new ImInt(ht);
-			String label = "Node " + ni + " Hold##hold";
-			if (ImGui.inputInt(label, htInput)) {
-				c.setAnchorHoldTicks(ni, Math.max(0, htInput.get()));
-				markDirty();
-			}
-			ImGui.popID();
+			int nodeIndex = ni;
+			g.withId("hold_" + nodeIndex, () -> {
+				ImGui.setNextItemWidth(80);
+				int hold = holdTicks.get(nodeIndex);
+				ImInt holdInput = new ImInt(hold);
+				String label = "Node " + nodeIndex + " Hold##hold";
+				if (ImGui.inputInt(label, holdInput)) {
+					c.setAnchorHoldTicks(nodeIndex, Math.max(0, holdInput.get()));
+					markDirty();
+				}
+			});
 		}
 	}
 
-	private void renderTimelineStrip(Cutscene c, int totalTicks) {
-		if (totalTicks < 1) {
-			totalTicks = 1;
-		}
+	private void renderTimelineStrip(ImGraphicsExtractor g, Cutscene c, int totalTicks) {
+		int timelineTicks = Math.max(1, totalTicks);
 
 		float stripHeight = 90.0f;
-		ImGui.beginChild("##cs_tl_strip", 0, stripHeight, true, ImGuiWindowFlags.HorizontalScrollbar);
-		try {
+		g.scrollableRegion("##cs_tl_strip", 0, stripHeight, true, ImGuiWindowFlags.HorizontalScrollbar, () -> {
 			float wheel = ImGui.getIO().getMouseWheel();
 			if (ImGui.isWindowHovered() && wheel != 0.0f) {
 				if (ImGui.getIO().getKeyCtrl()) {
@@ -321,7 +308,7 @@ public class CutsceneTimelinePanel extends Panel {
 			}
 
 			float padding = 12.0f;
-			float contentW = Math.max(ImGui.getContentRegionAvailX(), padding * 2 + (totalTicks * zoomPxPerTick));
+			float contentW = Math.max(ImGui.getContentRegionAvailX(), padding * 2 + (timelineTicks * zoomPxPerTick));
 			float canvasH = stripHeight - ImGui.getStyle().getWindowPaddingY() * 2;
 
 			ImGui.invisibleButton("##cs_tl_canvas", contentW, canvasH);
@@ -339,7 +326,7 @@ public class CutsceneTimelinePanel extends Panel {
 
 			int majorEvery = 20;
 			int minorEvery = 5;
-			for (int t = 0; t <= totalTicks; t += minorEvery) {
+			for (int t = 0; t <= timelineTicks; t += minorEvery) {
 				float x = minX + padding + (t * zoomPxPerTick);
 				boolean major = (t % majorEvery) == 0;
 				float h = major ? 18.0f : 10.0f;
@@ -380,13 +367,13 @@ public class CutsceneTimelinePanel extends Panel {
 			}
 
 			for (int i = 0; i < anchors; i++) {
-				int tick = Mth.clamp(anchorTicks[i], 0, totalTicks);
+				int tick = Mth.clamp(anchorTicks[i], 0, timelineTicks);
 				float x = minX + padding + (tick * zoomPxPerTick);
 				draw.addLine(x, minY + 18.0f, x, baseY, nodeCol, 2.0f);
 
 				// Draw hold zone after interior anchors
 				if (i > 0 && i < anchors - 1) {
-					int holdEndTick = Mth.clamp(anchorTicks[i] + holdTicks.get(i), 0, totalTicks);
+					int holdEndTick = Mth.clamp(anchorTicks[i] + holdTicks.get(i), 0, timelineTicks);
 					float hx2 = minX + padding + (holdEndTick * zoomPxPerTick);
 					draw.addRectFilled(x, minY + 18.0f, hx2, baseY, holdCol);
 				}
@@ -429,7 +416,7 @@ public class CutsceneTimelinePanel extends Panel {
 
 			if (ImGui.isItemHovered() && (ImGui.isMouseDown(0) || ImGui.isMouseClicked(0))) {
 				float localX = ImGui.getMousePosX() - minX - padding;
-				int tick = Mth.clamp(Math.round(localX / zoomPxPerTick), 0, totalTicks);
+				int tick = Mth.clamp(Math.round(localX / zoomPxPerTick), 0, timelineTicks);
 				previewTick.set(tick);
 
 				float px = minX + padding + (tick * zoomPxPerTick);
@@ -437,7 +424,7 @@ public class CutsceneTimelinePanel extends Panel {
 				for (int i = 0; i < attachments.size(); i++) {
 					var att = attachments.get(i);
 					int et = computeTickForT(c, Mth.clamp(att.getAt(), 0.0f, 1.0f), len, hs);
-					float ex = minX + padding + (Mth.clamp(et, 0, totalTicks) * zoomPxPerTick);
+					float ex = minX + padding + (Mth.clamp(et, 0, timelineTicks) * zoomPxPerTick);
 					float dur = att.getDuration();
 					float exEnd = ex + Math.max(zoomPxPerTick, (dur * len * zoomPxPerTick));
 					if (px >= ex - 4.0f && px <= exEnd + 4.0f) {
@@ -450,16 +437,14 @@ public class CutsceneTimelinePanel extends Panel {
 					loadAttachmentEditorFrom(c);
 				}
 			}
-		} finally {
-			ImGui.endChild();
-		}
+		});
 
 		int ah = c.getTotalAnchorHoldTicks();
 		String holdInfo = ah > 0 ? "  |  Anchor holds: " + ah + "t" : "";
-		ImGui.textDisabled("Playhead: " + previewTick.get() + " ticks / " + totalTicks + " total" + holdInfo);
+		ImGui.textDisabled("Playhead: " + previewTick.get() + " ticks / " + timelineTicks + " total" + holdInfo);
 	}
 
-	private void renderEffectsEditor(Cutscene c, int totalTicks) {
+	private void renderEffectsEditor(ImGraphicsExtractor g, Cutscene c, int totalTicks) {
 		var attachments = c.getAttachments();
 
 		ImGui.text("Attachments");
@@ -518,14 +503,11 @@ public class CutsceneTimelinePanel extends Panel {
 		}
 
 		if (attachments.isEmpty()) {
-			ImGui.spacing();
-			ImGui.textDisabled("No attachments. Click '+' to add one.");
+			g.emptyState("No attachments. Click '+' to add one.");
 			return;
 		}
 
-		// Attachment list
-		ImGui.beginChild("##cs_att_list", 0, 120, true);
-		try {
+		g.scrollableRegion("##cs_att_list", 0, 120, true, () -> {
 			for (int i = 0; i < attachments.size(); i++) {
 				var att = attachments.get(i);
 				boolean sel = (i == selectedAttachmentIndex.get());
@@ -537,9 +519,7 @@ public class CutsceneTimelinePanel extends Panel {
 					}
 				}
 			}
-		} finally {
-			ImGui.endChild();
-		}
+		});
 
 		if (selectedAttachmentIndex.get() < 0 || selectedAttachmentIndex.get() >= attachments.size()) {
 			return;
@@ -573,15 +553,11 @@ public class CutsceneTimelinePanel extends Panel {
 			ClientPacketDistributor.sendToServer(new CutscenePacket(Client.getCutsceneEditor().toNbt()));
 		}
 		ImGui.sameLine();
-		ImGui.pushStyleColor(ImGuiCol.Button, 0.55f, 0.10f, 0.10f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.70f, 0.15f, 0.15f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.45f, 0.08f, 0.08f, 1.0f);
-		if (ImGui.button(ImIcons.TRASH + " Remove##cs_att_rm")) {
+		if (g.button(ImIcons.TRASH + " Remove##cs_att_rm", ImColorVariant.RED)) {
 			c.removeAttachment(selectedAtt);
 			selectedAttachmentIndex.set(-1);
 			ClientPacketDistributor.sendToServer(new CutscenePacket(Client.getCutsceneEditor().toNbt()));
 		}
-		ImGui.popStyleColor(3);
 	}
 
 	private void renderEffectAttachmentEditor(Cutscene c, EffectAttachment eff, int totalTicks) {

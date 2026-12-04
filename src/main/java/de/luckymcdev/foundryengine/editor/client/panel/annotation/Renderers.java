@@ -202,6 +202,9 @@ public final class Renderers {
 			if (!a.picker()) {
 				flags |= ImGuiColorEditFlags.NoPicker;
 			}
+			if (a.alpha()) {
+				flags |= ImGuiColorEditFlags.AlphaPreviewHalf;
+			}
 
 			if (a.inputs()) {
 				applyLabelAwareWidth(d);

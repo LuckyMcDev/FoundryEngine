@@ -56,7 +56,10 @@ public final class DialogueMod implements EngineModPart {
 	@Override
 	public void onClientSetup(FMLClientSetupEvent event) {
 		if (EditorMod.isEnabled()) {
-			Client.getEditorManager().register(DialogueEditorPanel.INSTANCE);
+			var editor = Client.getEditorManager();
+			var dialogueEditor = DialogueEditorPanel.INSTANCE;
+			editor.register(dialogueEditor);
+			dialogueEditor.getPopups().forEach(editor::register);
 		}
 		ClientboundDialoguePacket.CLIENT_HANDLER = p -> {
 			var mgr = Client.getDialogueManager();

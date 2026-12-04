@@ -284,26 +284,28 @@ public class GitPanel extends EngineServicePanel<GitService> {
 			ImGui.spacing();
 
 			float listHeight = Math.min(200, branches.size() * ImGui.getFontSize() * 1.2f);
-			ImGui.beginChild("##branch_list", 0, listHeight, true);
-			for (BranchEntry entry : branches) {
-				boolean isCurrent = entry.isCurrent;
-				if (isCurrent) {
-					ImGui.pushStyleColor(ImGuiCol.Text, 0xFF4CAF50);
-					ImGui.pushStyleColor(ImGuiCol.Header, 0x334CAF50);
+			g.scrollableRegion("##branch_list", 0, listHeight, true, () -> {
+				for (BranchEntry entry : branches) {
+					g.withId(entry.name, () -> {
+						Runnable renderBranch = () -> {
+							if (ImGui.selectable((entry.isCurrent ? "* " : "  ") + entry.name,
+								false, ImGuiSelectableFlags.None) && !entry.isCurrent) {
+								run(git.checkout(entry.name), "Checkout " + entry.name);
+								loadBranches(git);
+							}
+						};
+
+						if (entry.isCurrent) {
+							g.withStyleColor(ImGuiCol.Text, 0xFF4CAF50, () ->
+								g.withStyleColor(ImGuiCol.Header, 0x334CAF50, renderBranch));
+						} else {
+							renderBranch.run();
+						}
+					});
 				}
-				if (ImGui.selectable((isCurrent ? "* " : "  ") + entry.name, false, ImGuiSelectableFlags.None)) {
-					if (!entry.isCurrent) {
-						run(git.checkout(entry.name), "Checkout " + entry.name);
-						loadBranches(git);
-					}
-				}
-				if (isCurrent) {
-					ImGui.popStyleColor(2);
-				}
-			}
-			ImGui.endChild();
+			});
 		} else {
-			ImGui.textDisabled("No branches loaded. Click Refresh or switch to this tab.");
+			g.emptyState("No branches loaded. Click Refresh or switch to this tab.");
 		}
 
 		ImGui.spacing();

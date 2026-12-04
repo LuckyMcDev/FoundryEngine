@@ -90,7 +90,7 @@ public class WaypointPanel extends Panel {
 			List<Waypoint> waypoints = Common.getWaypointManager().getWaypoints(level.dimension());
 
 			if (waypoints.isEmpty()) {
-				ImGui.textDisabled("No waypoints in current dimension");
+				g.emptyState("No waypoints in current dimension");
 			} else {
 				ImGui.text("Waypoints in " + level.dimension().identifier() + ":");
 				ImGui.separator();

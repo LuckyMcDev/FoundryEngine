@@ -201,7 +201,7 @@ public class ExplorerPanel extends Panel {
 		if (!initialized) {
 			refresh();
 		}
-		renderBrowser();
+		renderBrowser(g);
 	}
 
 	private void refresh() {
@@ -245,7 +245,7 @@ public class ExplorerPanel extends Panel {
 		return tree;
 	}
 
-	private void renderBrowser() {
+	private void renderBrowser(ImGraphicsExtractor g) {
 		if (!requireLevelOnServer(PermissionLevel.OWNERS)) {
 			return;
 		}
@@ -254,17 +254,17 @@ public class ExplorerPanel extends Panel {
 		renderErrorBanner();
 
 		if (!rootReadable) {
-			ImGui.textDisabled("Root directory is not accessible.");
+			g.emptyState("Root directory is not accessible.");
 			return;
 		}
 
 		ImGui.separator();
 
-		if (ImGui.beginChild("##explorerTree", 0, 0, false)) {
+		g.scrollableRegion("##explorerTree", 0, 0, false, () -> {
 			boolean filtering = !searchFilter.get().isBlank();
 			String query = searchFilter.get().trim().toLowerCase();
 
-			renderSection(ImGraphicsExtractor.icon(ImIcons.DESKTOP) + " Local Files", "##section_local", () -> {
+			renderSection(g, ImGraphicsExtractor.icon(ImIcons.DESKTOP) + " Local Files", "##section_local", () -> {
 				if (localTree != null) {
 					if (filtering) {
 						localTree.renderFiltered(query, this::renderLocalFileItem);
@@ -275,12 +275,12 @@ public class ExplorerPanel extends Panel {
 			});
 
 			ImGui.spacing();
-			renderSection(ImGraphicsExtractor.icon(ImIcons.CUBES) + " Resources", "##section_res", () -> {
+			renderSection(g, ImGraphicsExtractor.icon(ImIcons.CUBES) + " Resources", "##section_res", () -> {
 				boolean empty = resourceTree == null || resourceTree.isEmpty();
 				if (empty && resourceLoading) {
 					ImGui.textDisabled("Loading ...");
 				} else if (empty) {
-					ImGui.textDisabled("No resources found");
+					g.emptyState("No resources found");
 				} else if (filtering) {
 					resourceTree.renderFiltered(query, this::renderResourceFile);
 				} else {
@@ -293,7 +293,7 @@ public class ExplorerPanel extends Panel {
 
 			if (isMultiplayer()) {
 				ImGui.spacing();
-				renderSection(ImGraphicsExtractor.icon(ImIcons.SERVER) + " Remote Server", "##section_remote", () -> {
+				renderSection(g, ImGraphicsExtractor.icon(ImIcons.SERVER) + " Remote Server", "##section_remote", () -> {
 					if (remoteLoading) {
 						ImGui.textDisabled("Loading ...");
 					} else if (remoteTree == null) {
@@ -308,16 +308,11 @@ public class ExplorerPanel extends Panel {
 					}
 				});
 			}
-		}
-		ImGui.endChild();
+		});
 	}
 
-	private void renderSection(String label, String id, Runnable body) {
-		int flags = ImGuiTreeNodeFlags.SpanAvailWidth | ImGuiTreeNodeFlags.DefaultOpen | ImGuiTreeNodeFlags.Framed;
-		if (ImGui.treeNodeEx(id, flags, label)) {
-			body.run();
-			ImGui.treePop();
-		}
+	private void renderSection(ImGraphicsExtractor g, String label, String id, Runnable body) {
+		g.treeSection(id, label, body);
 	}
 
 	private void renderLocalFileNode(LocalTree.Node node) {

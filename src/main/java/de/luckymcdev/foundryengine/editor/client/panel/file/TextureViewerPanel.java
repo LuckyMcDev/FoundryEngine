@@ -73,7 +73,7 @@ public class TextureViewerPanel extends Panel {
 			return;
 		}
 
-		drawToolbar();
+		drawToolbar(g);
 		ImGui.separator();
 
 		float availWidth = Math.max(1.0f, ImGui.getContentRegionAvailX());
@@ -90,40 +90,37 @@ public class TextureViewerPanel extends Panel {
 			displayH = image.height() * zoom;
 		}
 
-		ImGui.beginChild("##texture_scroll", availWidth, availHeight, false,
-			ImGuiWindowFlags.HorizontalScrollbar);
-
-		// Center horizontally if the image is narrower than the available space
-		float centerOffset = Math.max(0, (ImGui.getContentRegionAvailX() - displayW) / 2.0f);
-		if (centerOffset > 0) {
-			ImGui.setCursorPosX(ImGui.getCursorPosX() + centerOffset);
-		}
-
-		drawCheckerboard(displayW, displayH);
-		g.drawImage(image, displayW, displayH);
-
-		if (ImGui.isItemHovered()) {
-			ImGui.beginTooltip();
-			ImGui.text(image.width() + " x " + image.height());
-			ImGui.text(sourcePath);
-			ImGui.endTooltip();
-
-			if (!fitToWindow && ImGui.getIO().getKeyCtrl()) {
-				float wheel = ImGui.getIO().getMouseWheel();
-				if (wheel != 0) {
-					zoom = Math.clamp(zoom + wheel * 0.1f, MIN_ZOOM, MAX_ZOOM);
+		g.scrollableRegion("##texture_scroll", availWidth, availHeight, false,
+			ImGuiWindowFlags.HorizontalScrollbar, () -> {
+				float centerOffset = Math.max(0, (ImGui.getContentRegionAvailX() - displayW) / 2.0f);
+				if (centerOffset > 0) {
+					ImGui.setCursorPosX(ImGui.getCursorPosX() + centerOffset);
 				}
-			}
 
-			if (ImGui.isMouseDoubleClicked(0)) {
-				fitToWindow = !fitToWindow;
-			}
-		}
+				drawCheckerboard(displayW, displayH);
+				g.drawImage(image, displayW, displayH);
 
-		ImGui.endChild();
+				if (ImGui.isItemHovered()) {
+					ImGui.beginTooltip();
+					ImGui.text(image.width() + " x " + image.height());
+					ImGui.text(sourcePath);
+					ImGui.endTooltip();
+
+					if (!fitToWindow && ImGui.getIO().getKeyCtrl()) {
+						float wheel = ImGui.getIO().getMouseWheel();
+						if (wheel != 0) {
+							zoom = Math.clamp(zoom + wheel * 0.1f, MIN_ZOOM, MAX_ZOOM);
+						}
+					}
+
+					if (ImGui.isMouseDoubleClicked(0)) {
+						fitToWindow = !fitToWindow;
+					}
+				}
+			});
 	}
 
-	private void drawToolbar() {
+	private void drawToolbar(ImGraphicsExtractor g) {
 		if (ImGui.button(fitToWindow ? "Fit: On" : "Fit: Off")) {
 			fitToWindow = !fitToWindow;
 			if (!fitToWindow) {
@@ -132,21 +129,21 @@ public class TextureViewerPanel extends Panel {
 		}
 		ImGui.sameLine();
 
-		ImGui.beginDisabled(fitToWindow);
-		if (ImGui.button("-")) {
-			zoom = Math.clamp(zoom - 0.25f, MIN_ZOOM, MAX_ZOOM);
-		}
-		ImGui.sameLine();
-		ImGui.text(String.format("%.0f%%", fitToWindow ? 100.0f : zoom * 100.0f));
-		ImGui.sameLine();
-		if (ImGui.button("+")) {
-			zoom = Math.clamp(zoom + 0.25f, MIN_ZOOM, MAX_ZOOM);
-		}
-		ImGui.sameLine();
-		if (ImGui.button("100%")) {
-			zoom = 1.0f;
-		}
-		ImGui.endDisabled();
+		g.withDisabled(fitToWindow, () -> {
+			if (ImGui.button("-")) {
+				zoom = Math.clamp(zoom - 0.25f, MIN_ZOOM, MAX_ZOOM);
+			}
+			ImGui.sameLine();
+			ImGui.text(String.format("%.0f%%", fitToWindow ? 100.0f : zoom * 100.0f));
+			ImGui.sameLine();
+			if (ImGui.button("+")) {
+				zoom = Math.clamp(zoom + 0.25f, MIN_ZOOM, MAX_ZOOM);
+			}
+			ImGui.sameLine();
+			if (ImGui.button("100%")) {
+				zoom = 1.0f;
+			}
+		});
 
 		ImGui.sameLine();
 		if (ImGui.button("Copy Path")) {

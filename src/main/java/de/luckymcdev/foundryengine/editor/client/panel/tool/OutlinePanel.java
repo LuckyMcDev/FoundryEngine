@@ -132,32 +132,32 @@ public class OutlinePanel extends Panel {
 	public void content(ImGraphicsExtractor g) {
 		Identifier activeId = Client.getWorkspaceState().getActiveBufferId();
 		if (activeId == null) {
-			ImGui.textDisabled("No active editor");
+			g.emptyState("No active editor");
 			return;
 		}
 
 		WorkspaceState.Buffer buffer = Client.getWorkspaceState().getBuffer(activeId);
 		if (buffer == null) {
-			ImGui.textDisabled("No active editor");
+			g.emptyState("No active editor");
 			return;
 		}
 
 		String code = Client.getWorkspaceState().getBufferContent(activeId);
 		if (code == null || code.isBlank()) {
-			ImGui.textDisabled("Empty buffer");
+			g.emptyState("Empty buffer");
 			return;
 		}
 
 		String filePath = buffer.filePath();
 		String ext = extensionFrom(filePath);
 		if (!ScriptManager.FILE_EXTENSION.equals(ext)) {
-			ImGui.textDisabled("Outline not available for this file type");
+			g.emptyState("Outline not available for this file type");
 			return;
 		}
 
 		List<OutlineNode> nodes = parseOutline(code);
 		if (nodes.isEmpty()) {
-			ImGui.textDisabled("No symbols found");
+			g.emptyState("No symbols found");
 			return;
 		}
 

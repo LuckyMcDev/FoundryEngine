@@ -6,6 +6,8 @@ import de.luckymcdev.foundryengine.dialogue.common.DialogueOption;
 import de.luckymcdev.foundryengine.dialogue.common.DialogueTree;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
+import de.luckymcdev.foundryengine.editor.client.popup.PopUp;
+import de.luckymcdev.foundryengine.imgui.client.ImColorVariant;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.dialogue.DialogueSavePacket;
@@ -14,6 +16,7 @@ import imgui.ImGui;
 import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiColorEditFlags;
 import imgui.flag.ImGuiInputTextFlags;
+import imgui.flag.ImGuiPopupFlags;
 import imgui.flag.ImGuiSelectableFlags;
 import imgui.flag.ImGuiTreeNodeFlags;
 import imgui.flag.ImGuiWindowFlags;
@@ -23,6 +26,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import java.util.ArrayList;
+import java.util.List;
 
 
 public class DialogueEditorPanel extends Panel {
@@ -46,10 +50,46 @@ public class DialogueEditorPanel extends Panel {
 	private int selectedNode = -1;
 	private int lastEditedNode = -1;
 	private int lastEditedTree = -1;
-	private boolean showNewTree;
-	private boolean showNewNode;
-	private boolean showNewOption;
-	private boolean showResetConfirm;
+	private final PopUp newTreePopup = new PopUp(
+		Common.id("dialogue_new_tree"), "New Dialogue Tree", true,
+		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
+	) {
+		@Override
+		public void content() {
+			renderNewTreePopup();
+		}
+	};
+	private final PopUp newNodePopup = new PopUp(
+		Common.id("dialogue_new_node"), "New Dialogue Node", true,
+		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
+	) {
+		@Override
+		public void content() {
+			renderNewNodePopup();
+		}
+	};
+	private final PopUp newOptionPopup = new PopUp(
+		Common.id("dialogue_new_option"), "New Dialogue Option", true,
+		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
+	) {
+		@Override
+		public void content() {
+			renderNewOptionPopup();
+		}
+	};
+	private final PopUp resetStylePopup = new PopUp(
+		Common.id("dialogue_reset_style"), "Reset Dialogue Styles", true,
+		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
+	) {
+		@Override
+		public void content() {
+			renderResetStylePopup();
+		}
+	};
+	private final List<PopUp> popups = List.of(newTreePopup, newNodePopup, newOptionPopup, resetStylePopup);
+	private DialogueTree pendingNodeTree;
+	private DialogueTree pendingResetTree;
+	private DialogueNode pendingOptionNode;
 
 	private DialogueEditorPanel() {
 		super(new Builder(Common.id("dialogue_editor"))
@@ -77,11 +117,15 @@ public class DialogueEditorPanel extends Panel {
 		loadFromServer();
 	}
 
+	public List<PopUp> getPopups() {
+		return popups;
+	}
+
 	private void renderMenuBar() {
 		menuBar(() -> {
 			if (ImGui.menuItem(ImIcons.PLUS + " New Tree")) {
-				showNewTree = true;
 				newTreeId.set("");
+				newTreePopup.open();
 			}
 			if (ImGui.menuItem(ImIcons.SAVE + " Save")) {
 				saveToServer();
@@ -100,64 +144,54 @@ public class DialogueEditorPanel extends Panel {
 	}
 
 	private void renderTreePanel(ImGraphicsExtractor g) {
-		ImGui.beginChild("##tree_panel", TREE_PANEL_WIDTH, 0, true);
+		g.scrollableRegion("##tree_panel", TREE_PANEL_WIDTH, 0, true, () -> {
+			g.sectionLabel("TREES");
 
-		g.sectionLabel("TREES");
+			if (trees.isEmpty()) {
+				g.emptyState("No dialogue trees yet.");
+			} else {
+				for (int i = 0; i < trees.size(); i++) {
+					int index = i;
+					var tree = trees.get(i);
+					boolean selected = i == selectedTree;
 
-		if (showNewTree) {
-			renderNewTreeForm();
-			ImGui.spacing();
-		}
+					g.withId("tree" + i, () -> {
+						Runnable renderTree = () -> {
+							String label = ImIcons.COMMENT + "  " + tree.getId();
+							if (ImGui.selectable(label, selected, ImGuiSelectableFlags.None, 0, 24)) {
+								selectedTree = selected ? -1 : index;
+								selectedNode = -1;
+								syncEditFields();
+							}
 
-		if (trees.isEmpty()) {
-			ImGui.spacing();
-			ImGui.textDisabled("No dialogue trees yet.");
-			ImGui.textDisabled("Use the menu above to add one.");
-		} else {
-			for (int i = 0; i < trees.size(); i++) {
-				var t = trees.get(i);
-				boolean sel = i == selectedTree;
-				ImGui.pushID("tree" + i);
+							if (ImGui.isItemHovered() && !selected) {
+								ImGui.setTooltip("Click to open " + tree.getId());
+							}
+						};
 
-				if (sel) {
-					ImGui.pushStyleColor(ImGuiCol.Header, ACCENT_R, ACCENT_G, ACCENT_B, 0.35f);
-					ImGui.pushStyleColor(ImGuiCol.HeaderHovered, ACCENT_R, ACCENT_G, ACCENT_B, 0.45f);
+						if (selected) {
+							g.withStyleColor(ImGuiCol.Header, ACCENT_R, ACCENT_G, ACCENT_B, 0.35f, () ->
+								g.withStyleColor(ImGuiCol.HeaderHovered, ACCENT_R, ACCENT_G, ACCENT_B, 0.45f, renderTree));
+						} else {
+							renderTree.run();
+						}
+					});
 				}
-
-				String label = ImIcons.COMMENT + "  " + t.getId();
-				if (ImGui.selectable(label, sel, ImGuiSelectableFlags.None, 0, 24)) {
-					selectedTree = sel ? -1 : i;
-					selectedNode = -1;
-					syncEditFields();
-				}
-
-				if (sel) {
-					ImGui.popStyleColor(2);
-				}
-
-				if (ImGui.isItemHovered() && !sel) {
-					ImGui.setTooltip("Click to open " + t.getId());
-				}
-
-				ImGui.popID();
 			}
-		}
-
-		ImGui.endChild();
+		});
 	}
 
-	private void renderNewTreeForm() {
-		ImGui.beginChild("##new_tree_form", 0, 64, true);
-		ImGui.textColored(ACCENT_R, ACCENT_G, ACCENT_B, 1.0f, "New Tree");
-		ImGui.setNextItemWidth(-1);
-		boolean done = ImGui.inputTextWithHint("##ntid", "namespace:path", newTreeId, ImGuiInputTextFlags.EnterReturnsTrue);
+	private void renderNewTreePopup() {
+		ImGui.textWrapped("Create a dialogue tree with a namespace-qualified identifier.");
+		ImGui.setNextItemWidth(300);
+		boolean submit = ImGui.inputTextWithHint(
+			"Identifier", "namespace:path", newTreeId, ImGuiInputTextFlags.EnterReturnsTrue
+		);
 
-		float avail = ImGui.getContentRegionAvailX();
-		float half = (avail - ImGui.getStyle().getItemSpacingX()) / 2.0f;
-
-		boolean create = ImGui.button("Create", half, 0) || done;
+		ImGui.spacing();
+		boolean create = ImGui.button("Create", 140, 0) || submit;
 		ImGui.sameLine();
-		boolean cancel = ImGui.button("Cancel", half, 0);
+		boolean cancel = ImGui.button("Cancel", 140, 0);
 
 		if (create && !newTreeId.get().trim().isEmpty()) {
 			var id = Identifier.parse(newTreeId.get().trim());
@@ -167,78 +201,68 @@ public class DialogueEditorPanel extends Panel {
 			selectedTree = trees.size() - 1;
 			selectedNode = 0;
 			syncEditFields();
-			showNewTree = false;
+			newTreePopup.close();
+		} else if (cancel) {
+			newTreePopup.close();
 		}
-		if (cancel) {
-			showNewTree = false;
-		}
-		ImGui.endChild();
 	}
 
 	private void renderDetailPanel(ImGraphicsExtractor g) {
-		ImGui.beginChild("##detail_panel", 0, 0, false);
+		g.scrollableRegion("##detail_panel", 0, 0, false, () -> {
+			if (selectedTree < 0 || selectedTree >= trees.size()) {
+				g.emptyState("Select a tree on the left to start editing.");
+				return;
+			}
 
-		if (selectedTree < 0 || selectedTree >= trees.size()) {
-			g.centeredMessage("Select a tree on the left to start editing.");
-			ImGui.endChild();
-			return;
-		}
+			var tree = trees.get(selectedTree);
 
-		var tree = trees.get(selectedTree);
+			renderTreeHeader(tree, g);
+			ImGui.dummy(0, SECTION_SPACING);
 
-		renderTreeHeader(tree);
-		ImGui.dummy(0, SECTION_SPACING);
+			renderStyleEditor(tree, g);
+			ImGui.dummy(0, SECTION_SPACING);
 
-		renderStyleEditor(tree, g);
-		ImGui.dummy(0, SECTION_SPACING);
+			g.cardBegin("##nodes_card");
+			g.sectionLabel("NODES");
+			renderNodeBar(tree, g);
+			ImGui.spacing();
+			renderNodeEdit(tree, g);
+			g.cardEnd();
 
-		g.cardBegin("##nodes_card");
-		g.sectionLabel("NODES");
-		renderNodeBar(tree);
-		ImGui.spacing();
-		renderNodeEdit(tree, g);
-		g.cardEnd();
-
-		ImGui.dummy(0, SECTION_SPACING);
-		renderOptionList(tree, g);
-
-		ImGui.endChild();
+			ImGui.dummy(0, SECTION_SPACING);
+			renderOptionList(tree, g);
+		});
 	}
 
-	private void renderTreeHeader(DialogueTree tree) {
-		ImGui.pushStyleColor(ImGuiCol.Text, ACCENT_R, ACCENT_G, ACCENT_B, 1.0f);
-		ImGui.text(ImIcons.COMMENT + "  " + tree.getId());
-		ImGui.popStyleColor();
+	private void renderTreeHeader(DialogueTree tree, ImGraphicsExtractor g) {
+		g.withStyleColor(ImGuiCol.Text, ACCENT_R, ACCENT_G, ACCENT_B, 1.0f,
+			() -> ImGui.text(ImIcons.COMMENT + "  " + tree.getId()));
 
 		ImGui.spacing();
-		ImGui.beginGroup();
+		g.withGroup(() -> {
+			var nodeIds = new ArrayList<>(tree.getNodes().keySet());
+			int rootIdx = Math.max(0, nodeIds.indexOf(tree.getRootNodeId()));
+			var rootNodeIndex = new ImInt(rootIdx);
+			String[] items = nodeIds.toArray(String[]::new);
 
-		var nodeIds = new ArrayList<>(tree.getNodes().keySet());
-		int rootIdx = Math.max(0, nodeIds.indexOf(tree.getRootNodeId()));
-		var ri = new ImInt(rootIdx);
-		String[] items = nodeIds.toArray(String[]::new);
+			ImGui.setNextItemWidth(220);
+			if (ImGui.combo("Root Node", rootNodeIndex, items)) {
+				tree.setRootNodeId(nodeIds.get(rootNodeIndex.get()));
+			}
 
-		ImGui.setNextItemWidth(220);
-		if (ImGui.combo("Root Node", ri, items)) {
-			tree.setRootNodeId(nodeIds.get(ri.get()));
-		}
-
-		ImGui.sameLine(0, 16);
-		if (ImGui.button(ImIcons.PLUS + " Add Node")) {
-			showNewNode = true;
-			newNodeId.set("node_" + tree.getNodes().size());
-			newNodeSpeaker.set("NPC");
-			newNodeText.set("");
-		}
-
-		ImGui.endGroup();
+			ImGui.sameLine(0, 16);
+			if (ImGui.button(ImIcons.PLUS + " Add Node")) {
+				newNodeId.set("node_" + tree.getNodes().size());
+				newNodeSpeaker.set("NPC");
+				newNodeText.set("");
+				pendingNodeTree = tree;
+				newNodePopup.open();
+			}
+		});
 	}
 
 	private void renderStyleEditor(DialogueTree tree, ImGraphicsExtractor g) {
-		g.pushStack();
-		g.setRedButton();
-		boolean resetClicked = ImGui.button(ImIcons.UNDO + " Reset Styles", 130, 0);
-		g.popStack();
+		boolean resetClicked = g.button(ImIcons.UNDO + " Reset Styles", ImColorVariant.RED, 130);
 		if (ImGui.isItemHovered()) {
 			ImGui.setTooltip("Restore this tree's default colors and sizes");
 		}
@@ -246,23 +270,8 @@ public class DialogueEditorPanel extends Panel {
 		boolean open = ImGui.collapsingHeader(ImIcons.PAINT_BRUSH + " Style");
 
 		if (resetClicked) {
-			showResetConfirm = true;
-		}
-
-		if (showResetConfirm) {
-			ImGui.spacing();
-			ImGui.beginChild("##reset_confirm", 0, 50, true);
-			ImGui.textColored(0.75f, 0.20f, 0.20f, 1.0f,
-				"Reset all style settings for this tree to defaults?");
-			if (ImGui.button("Yes, Reset")) {
-				resetStyleToDefaults(tree);
-				showResetConfirm = false;
-			}
-			ImGui.sameLine();
-			if (ImGui.button("Cancel##resetCancel")) {
-				showResetConfirm = false;
-			}
-			ImGui.endChild();
+			pendingResetTree = tree;
+			resetStylePopup.open();
 		}
 
 		if (!open) {
@@ -413,81 +422,87 @@ public class DialogueEditorPanel extends Panel {
 		setStatus("Style reset to defaults for " + tree.getId() + ".");
 	}
 
-	private void renderNodeBar(DialogueTree tree) {
+	private void renderNodeBar(DialogueTree tree, ImGraphicsExtractor g) {
 		var nodes = new ArrayList<>(tree.getNodes().values());
 
-		if (showNewNode) {
-			renderNewNodeForm(tree);
-			ImGui.spacing();
-		}
+		g.scrollableRegion("##node_tabs", 0, 40, true,
+			ImGuiWindowFlags.HorizontalScrollbar | ImGuiWindowFlags.NoScrollWithMouse, () -> {
+				for (int i = 0; i < nodes.size(); i++) {
+					int index = i;
+					var node = nodes.get(i);
+					boolean selected = i == selectedNode;
+					boolean isRoot = node.getId().equals(tree.getRootNodeId());
 
-		ImGui.beginChild("##node_tabs", 0, 40, true,
-			ImGuiWindowFlags.HorizontalScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+					g.withId("nodetab" + i, () -> {
+						Runnable renderButton = () -> {
+							String label = (isRoot ? ImIcons.HOME + " " : "") + node.getId();
+							if (ImGui.button(label, 0, 26)) {
+								selectedNode = selected ? -1 : index;
+								syncEditFields();
+							}
+						};
 
-		for (int i = 0; i < nodes.size(); i++) {
-			var n = nodes.get(i);
-			boolean sel = i == selectedNode;
-			boolean isRoot = n.getId().equals(tree.getRootNodeId());
+						if (selected) {
+							g.withStyleColor(ImGuiCol.Button, ACCENT_R, ACCENT_G, ACCENT_B, 0.9f, () ->
+								g.withStyleColor(ImGuiCol.ButtonHovered, ACCENT_R, ACCENT_G, ACCENT_B, 1.0f, renderButton));
+						} else {
+							renderButton.run();
+						}
+					});
 
-			ImGui.pushID("nodetab" + i);
-			if (sel) {
-				ImGui.pushStyleColor(ImGuiCol.Button, ACCENT_R, ACCENT_G, ACCENT_B, 0.9f);
-				ImGui.pushStyleColor(ImGuiCol.ButtonHovered, ACCENT_R, ACCENT_G, ACCENT_B, 1.0f);
+					if (i < nodes.size() - 1) {
+						ImGui.sameLine(0, 6);
+					}
+				}
+
+				if (nodes.isEmpty()) {
+					g.emptyState("No nodes in this tree yet.");
+				}
 			}
-
-			String label = (isRoot ? ImIcons.HOME + " " : "") + n.getId();
-			if (ImGui.button(label, 0, 26)) {
-				selectedNode = sel ? -1 : i;
-				syncEditFields();
-			}
-
-			if (sel) {
-				ImGui.popStyleColor(2);
-			}
-			ImGui.popID();
-
-			if (i < nodes.size() - 1) {
-				ImGui.sameLine(0, 6);
-			}
-		}
-
-		if (nodes.isEmpty()) {
-			ImGui.textDisabled("No nodes in this tree yet.");
-		}
-
-		ImGui.endChild();
+		);
 	}
 
-	private void renderNewNodeForm(DialogueTree tree) {
-		ImGui.beginChild("##new_node_form", 0, 60, true);
-		ImGui.textColored(ACCENT_R, ACCENT_G, ACCENT_B, 1.0f, "New Node");
+	private void renderNewNodePopup() {
+		DialogueTree tree = pendingNodeTree;
+		if (tree == null) {
+			ImGui.text("The selected dialogue tree is no longer available.");
+			if (ImGui.button("Close")) {
+				newNodePopup.close();
+			}
+			return;
+		}
 
-		ImGui.setNextItemWidth(140);
-		ImGui.inputTextWithHint("##nnid", "node id", newNodeId);
-		ImGui.sameLine();
-		ImGui.setNextItemWidth(140);
-		ImGui.inputTextWithHint("##nnspeaker", "speaker", newNodeSpeaker);
-		ImGui.sameLine();
+		ImGui.textWrapped("Add a node to " + tree.getId() + ".");
+		ImGui.setNextItemWidth(300);
+		ImGui.inputTextWithHint("Node ID", "node_id", newNodeId);
+		ImGui.setNextItemWidth(300);
+		ImGui.inputTextWithHint("Speaker", "NPC", newNodeSpeaker);
+		ImGui.text("Dialogue Text");
+		ImGui.inputTextMultiline("##new_node_text", newNodeText, 300, 100);
 
-		if (ImGui.button(ImIcons.CHECK + " Add") && !newNodeId.get().trim().isEmpty()) {
+		ImGui.spacing();
+		boolean add = ImGui.button(ImIcons.CHECK + " Add Node", 140, 0);
+		ImGui.sameLine();
+		boolean cancel = ImGui.button("Cancel", 140, 0);
+
+		if (add && !newNodeId.get().trim().isEmpty()) {
 			tree.addNode(new DialogueNode(newNodeId.get().trim(), newNodeSpeaker.get(), newNodeText.get()));
+			selectedTree = trees.indexOf(tree);
 			selectedNode = new ArrayList<>(tree.getNodes().values()).size() - 1;
 			syncEditFields();
-			showNewNode = false;
+			pendingNodeTree = null;
+			newNodePopup.close();
+		} else if (cancel) {
+			pendingNodeTree = null;
+			newNodePopup.close();
 		}
-		ImGui.sameLine();
-		if (ImGui.button(ImIcons.TIMES + "##cancelNode")) {
-			showNewNode = false;
-		}
-
-		ImGui.endChild();
 	}
 
 	private void renderNodeEdit(DialogueTree tree, ImGraphicsExtractor g) {
 		var nodes = new ArrayList<>(tree.getNodes().values());
 
 		if (selectedNode < 0 || selectedNode >= nodes.size()) {
-			g.centeredMessage("Select a node above to edit its contents.");
+			g.emptyState("Select a node above to edit its contents.");
 			return;
 		}
 
@@ -496,90 +511,107 @@ public class DialogueEditorPanel extends Panel {
 		}
 
 		var node = nodes.get(selectedNode);
-		ImGui.pushID("ne_" + node.getId());
+		g.withId("ne_" + node.getId(), () -> {
+			g.withGroup(() -> {
+				ImGui.setNextItemWidth(180);
+				ImGui.inputText("Speaker", editSpeaker);
+				ImGui.sameLine(0, 12);
+				ImGui.colorEdit4("Color", editSpeakerColor, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoAlpha);
+				if (ImGui.isItemHovered()) {
+					ImGui.setTooltip("Speaker name color");
+				}
 
-		ImGui.beginGroup();
-		ImGui.setNextItemWidth(180);
-		ImGui.inputText("Speaker", editSpeaker);
-		ImGui.sameLine(0, 12);
-		ImGui.colorEdit4("Color", editSpeakerColor, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoAlpha);
-		if (ImGui.isItemHovered()) {
-			ImGui.setTooltip("Speaker name color");
-		}
+				ImGui.setNextItemWidth(220);
+				ImGui.inputTextWithHint("Next Node ID", "(leave empty if none)", editNextNode);
+			});
 
-		ImGui.setNextItemWidth(220);
-		ImGui.inputTextWithHint("Next Node ID", "(leave empty if none)", editNextNode);
-		ImGui.endGroup();
-
-		ImGui.spacing();
-		ImGui.textDisabled("Dialogue text");
-		ImGui.setNextItemWidth(-1);
-		ImGui.inputTextMultiline("##text", editText, 0, 140);
-
-		int newColor = ((int) (editSpeakerColor[0] * 255) << 16) | ((int) (editSpeakerColor[1] * 255) << 8) | (int) (editSpeakerColor[2] * 255);
-		if (!editSpeaker.get().equals(node.getSpeaker()) || !editText.get().equals(node.getText()) || !editNextNode.get().equals(node.getNextNodeId() != null ? node.getNextNodeId() : "") || newColor != node.getSpeakerColor()) {
-			var updated = new DialogueNode(node.getId(), editSpeaker.get(), editText.get(), newColor);
-			updated.setNextNodeId(editNextNode.get().trim().isEmpty() ? null : editNextNode.get().trim());
-			updated.getOptions().addAll(node.getOptions());
-			updated.getEnterActionIds().addAll(node.getEnterActionIds());
-			updated.getConditionIds().addAll(node.getConditionIds());
-			tree.getNodes().put(node.getId(), updated);
-		}
-
-		ImGui.spacing();
-		ImGui.separator();
-		ImGui.spacing();
-
-		ImGui.beginGroup();
-		if (ImGui.button(ImIcons.PLUS + " Add Option")) {
-			showNewOption = true;
-			newOptionText.set("");
-			newOptionTarget.set("");
-		}
-
-		ImGui.sameLine(0, 12);
-		g.pushStack();
-		g.setRedButton();
-		if (ImGui.button(ImIcons.TRASH + " Delete Node")) {
-			tree.removeNode(node.getId());
-			selectedNode = -1;
-		}
-		g.popStack();
-		ImGui.endGroup();
-
-		if (showNewOption) {
 			ImGui.spacing();
-			renderNewOptionForm(node);
-		}
+			ImGui.textDisabled("Dialogue text");
+			ImGui.setNextItemWidth(-1);
+			ImGui.inputTextMultiline("##text", editText, 0, 140);
 
-		ImGui.popID();
+			int newColor = ((int) (editSpeakerColor[0] * 255) << 16) | ((int) (editSpeakerColor[1] * 255) << 8) | (int) (editSpeakerColor[2] * 255);
+			if (!editSpeaker.get().equals(node.getSpeaker()) || !editText.get().equals(node.getText()) || !editNextNode.get().equals(node.getNextNodeId() != null ? node.getNextNodeId() : "") || newColor != node.getSpeakerColor()) {
+				var updated = new DialogueNode(node.getId(), editSpeaker.get(), editText.get(), newColor);
+				updated.setNextNodeId(editNextNode.get().trim().isEmpty() ? null : editNextNode.get().trim());
+				updated.getOptions().addAll(node.getOptions());
+				updated.getEnterActionIds().addAll(node.getEnterActionIds());
+				updated.getConditionIds().addAll(node.getConditionIds());
+				tree.getNodes().put(node.getId(), updated);
+			}
+
+			ImGui.spacing();
+			ImGui.separator();
+			ImGui.spacing();
+
+			g.withGroup(() -> {
+				if (ImGui.button(ImIcons.PLUS + " Add Option")) {
+					newOptionText.set("");
+					newOptionTarget.set("");
+					pendingOptionNode = node;
+					newOptionPopup.open();
+				}
+
+				ImGui.sameLine(0, 12);
+				if (g.button(ImIcons.TRASH + " Delete Node", ImColorVariant.RED)) {
+					tree.removeNode(node.getId());
+					selectedNode = -1;
+				}
+			});
+
+		});
 	}
 
-	private void renderNewOptionForm(DialogueNode node) {
-		ImGui.beginChild("##new_option_form", 0, 60, true);
-		ImGui.textColored(ACCENT_R, ACCENT_G, ACCENT_B, 1.0f, "New Option");
+	private void renderNewOptionPopup() {
+		DialogueNode node = pendingOptionNode;
+		if (node == null) {
+			ImGui.text("The selected dialogue node is no longer available.");
+			if (ImGui.button("Close")) {
+				newOptionPopup.close();
+			}
+			return;
+		}
 
-		ImGui.setNextItemWidth(260);
-		ImGui.inputTextWithHint("##not", "option text", newOptionText);
-		ImGui.sameLine();
-		ImGui.setNextItemWidth(120);
-		ImGui.inputTextWithHint("##notg", "target node", newOptionTarget);
-		ImGui.sameLine();
+		ImGui.textWrapped("Add a response option to this node.");
+		ImGui.setNextItemWidth(320);
+		ImGui.inputTextWithHint("Option Text", "What should the player say?", newOptionText);
+		ImGui.setNextItemWidth(320);
+		ImGui.inputTextWithHint("Target Node", "node_id", newOptionTarget);
 
-		if (ImGui.button(ImIcons.CHECK + " Add")) {
+		ImGui.spacing();
+		boolean add = ImGui.button(ImIcons.CHECK + " Add Option", 150, 0);
+		ImGui.sameLine();
+		boolean cancel = ImGui.button("Cancel", 150, 0);
+
+		if (add) {
 			node.getOptions().add(new DialogueOption(
 				"opt_" + (node.getOptions().size() + 1),
 				newOptionText.get().trim(),
 				newOptionTarget.get().trim()
 			));
-			showNewOption = false;
+			pendingOptionNode = null;
+			newOptionPopup.close();
+		} else if (cancel) {
+			pendingOptionNode = null;
+			newOptionPopup.close();
+		}
+	}
+
+	private void renderResetStylePopup() {
+		ImGui.textWrapped("Reset all style settings for this tree to their defaults?");
+		ImGui.spacing();
+		if (ImGui.button("Yes, Reset", 140, 0)) {
+			if (pendingResetTree != null) {
+				resetStyleToDefaults(pendingResetTree);
+				pendingResetTree = null;
+			}
+			resetStylePopup.close();
 		}
 		ImGui.sameLine();
-		if (ImGui.button(ImIcons.TIMES + "##cancelOption")) {
-			showNewOption = false;
+		if (ImGui.button("Cancel", 140, 0)) {
+			pendingResetTree = null;
+			resetStylePopup.close();
 		}
-
-		ImGui.endChild();
 	}
 
 	private void renderOptionList(DialogueTree tree, ImGraphicsExtractor g) {
@@ -595,53 +627,45 @@ public class DialogueEditorPanel extends Panel {
 		g.sectionLabel("OPTIONS (" + options.size() + ")");
 
 		if (options.isEmpty()) {
-			ImGui.textDisabled("This node has no options yet -- add one above.");
+			g.emptyState("This node has no options yet -- add one above.");
 			g.cardEnd();
 			return;
 		}
 
-		int removeIndex = -1;
+		ImInt removeIndex = new ImInt(-1);
 
 		for (int i = 0; i < options.size(); i++) {
+			int index = i;
 			var opt = options.get(i);
-			ImGui.pushID("opt" + i);
+			g.withId("opt" + index, () -> g.scrollableRegion("##opt_row" + index, 0, 64, true, () -> {
+				ImGui.textColored(ACCENT_R, ACCENT_G, ACCENT_B, 1.0f, ImIcons.ARROW_RIGHT + " Option " + (index + 1));
+				ImGui.sameLine(ImGui.getContentRegionAvailX() + ImGui.getCursorPosX() - 24);
+				if (g.button(ImIcons.TIMES + "##del" + index, ImColorVariant.RED, 24)) {
+					removeIndex.set(index);
+				}
 
-			ImGui.beginChild("##opt_row" + i, 0, 64, true);
+				var text = new ImString(opt.getText(), 256);
+				ImGui.setNextItemWidth(-1);
+				if (ImGui.inputText("##ot" + index, text)) {
+					var updated = new DialogueOption(opt.getId(), text.get(), opt.getTargetNodeId(),
+						opt.getConditionIds(), opt.getActionIds());
+					options.set(index, updated);
+				}
 
-			ImGui.textColored(ACCENT_R, ACCENT_G, ACCENT_B, 1.0f, ImIcons.ARROW_RIGHT + " Option " + (i + 1));
-			ImGui.sameLine(ImGui.getContentRegionAvailX() + ImGui.getCursorPosX() - 24);
-			g.pushStack();
-			g.setRedButton();
-			boolean deleteClicked = ImGui.button(ImIcons.TIMES + "##del" + i, 24, 0);
-			g.popStack();
-			if (deleteClicked) {
-				removeIndex = i;
-			}
-
-			var t = new ImString(opt.getText(), 256);
-			ImGui.setNextItemWidth(-1);
-			if (ImGui.inputText("##ot" + i, t)) {
-				var updated = new DialogueOption(opt.getId(), t.get(), opt.getTargetNodeId(),
-					opt.getConditionIds(), opt.getActionIds());
-				options.set(i, updated);
-			}
-
-			ImGui.setNextItemWidth(180);
-			var tg = new ImString(opt.getTargetNodeId(), 64);
-			if (ImGui.inputText("Target Node##tg" + i, tg)) {
-				opt.setTargetNodeId(tg.get());
-			}
-
-			ImGui.endChild();
-			ImGui.popID();
+				ImGui.setNextItemWidth(180);
+				var target = new ImString(opt.getTargetNodeId(), 64);
+				if (ImGui.inputText("Target Node##tg" + index, target)) {
+					opt.setTargetNodeId(target.get());
+				}
+			}));
 
 			if (i < options.size() - 1) {
 				ImGui.spacing();
 			}
 		}
 
-		if (removeIndex >= 0) {
-			options.remove(removeIndex);
+		if (removeIndex.get() >= 0) {
+			options.remove(removeIndex.get());
 		}
 
 		g.cardEnd();

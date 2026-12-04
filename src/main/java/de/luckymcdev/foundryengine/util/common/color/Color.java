@@ -72,7 +72,7 @@ public class Color {
 	}
 
 	public Color(float[] floats) {
-		this(floats[0], floats[1], floats[2], 255);
+		this(floats[0], floats[1], floats[2], floats.length > 3 ? floats[3] : 1.0f);
 	}
 
 

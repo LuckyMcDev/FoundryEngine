@@ -51,7 +51,9 @@ public final class AreaMod implements EngineModPart {
 	@Override
 	public void onClientSetup(FMLClientSetupEvent event) {
 		if (EditorMod.isEnabled()) {
-			Client.getEditorManager().register(AreaPanel.INSTANCE);
+			var editor = Client.getEditorManager();
+			editor.register(AreaPanel.INSTANCE);
+			AreaPanel.INSTANCE.getPopups().forEach(editor::register);
 		}
 	}
 

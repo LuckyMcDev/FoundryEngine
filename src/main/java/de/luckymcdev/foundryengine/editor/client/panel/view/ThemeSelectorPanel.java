@@ -24,20 +24,20 @@ public class ThemeSelectorPanel extends Panel {
 		var manager = Client.getImGuiManager();
 		ImTheme currentTheme = manager.getCurrentTheme();
 
-		g.section("Available Themes");
+		g.section("Available Themes", () -> {
+			g.scrollableRegion("##theme_list", 0, ImGui.getContentRegionAvailY(), true, () -> {
+				for (ImTheme theme : ImThemes.ALL) {
+					boolean isSelected = currentTheme.getClass() == theme.getClass();
 
-		g.scrollableRegion("##theme_list", 0, ImGui.getContentRegionAvailY(), true, () -> {
-			for (ImTheme theme : ImThemes.ALL) {
-				boolean isSelected = currentTheme.getClass() == theme.getClass();
+					if (ImGui.selectable(theme.getName(), isSelected)) {
+						manager.setTheme(theme);
+					}
 
-				if (ImGui.selectable(theme.getName(), isSelected)) {
-					manager.setTheme(theme);
+					if (isSelected) {
+						ImGui.setItemDefaultFocus();
+					}
 				}
-
-				if (isSelected) {
-					ImGui.setItemDefaultFocus();
-				}
-			}
+			});
 		});
 	}
 }

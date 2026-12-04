@@ -60,10 +60,10 @@ public class InfoPanel extends Panel {
 		g.cardEnd();
 
 		ImGui.spacing();
-		g.treeSection(ImGraphicsExtractor.icon(ImIcons.MINUS_SQUARE) + "  System", this::renderSystemInfo);
-		g.treeSection(ImGraphicsExtractor.icon(ImIcons.JAVA) + "  Java & Memory", () -> renderJavaMemoryInfo(g));
-		g.treeSection(ImGraphicsExtractor.icon(ImIcons.MICROCHIP) + "  Graphics", this::renderGraphicsInfo);
-		g.treeSection(ImGraphicsExtractor.icon(ImIcons.FILE_CONTRACT) + "  Licenses", this::renderLicenses);
+		g.treeSection("system", ImGraphicsExtractor.icon(ImIcons.MINUS_SQUARE) + "  System", this::renderSystemInfo);
+		g.treeSection("java_memory", ImGraphicsExtractor.icon(ImIcons.JAVA) + "  Java & Memory", () -> renderJavaMemoryInfo(g));
+		g.treeSection("graphics", ImGraphicsExtractor.icon(ImIcons.MICROCHIP) + "  Graphics", this::renderGraphicsInfo);
+		g.treeSection("licenses", ImGraphicsExtractor.icon(ImIcons.FILE_CONTRACT) + "  Licenses", this::renderLicenses);
 	}
 
 	private void renderSystemInfo() {

@@ -21,6 +21,7 @@ import java.util.Map;
 
 public abstract class Area {
 	public static final Color DEFAULT_COLOR = new Color(255, 68, 68);
+	private static final int LEGACY_RGB_ARRAY_ALPHA = 0x01;
 
 	private final Identifier id;
 	private final ResourceKey<Level> dimension;
@@ -42,6 +43,11 @@ public abstract class Area {
 			area = BlockArea.readFromNbt(tag);
 		} else {
 			area = AABBArea.readFromNbt(tag);
+		}
+
+		int color = tag.getInt("color").orElse(DEFAULT_COLOR.argb());
+		if ((color >>> 24) == LEGACY_RGB_ARRAY_ALPHA) {
+			area.setColor(new Color(color | 0xFF000000));
 		}
 
 		ListTag modList = tag.getListOrEmpty("modules");

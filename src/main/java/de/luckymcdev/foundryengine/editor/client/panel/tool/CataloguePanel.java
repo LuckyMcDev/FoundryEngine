@@ -177,7 +177,7 @@ public class CataloguePanel extends Panel {
 			if (ImGui.beginTabItem(ImIcons.BOOK + " Recipes")) {
 				RecipeManager recipeManager = Client.getRecipeManager();
 				if (recipeManager == null) {
-					ImGui.textDisabled("No recipe manager available (join a world)");
+					g.emptyState("No recipe manager available (join a world)");
 				} else {
 					List<Identifier> recipeIds = new ArrayList<>();
 					for (RecipeHolder<?> holder : recipeManager.getRecipes()) {
@@ -214,9 +214,8 @@ public class CataloguePanel extends Panel {
 	private void renderRegistryGrid(ImGraphicsExtractor g, String typeId, List<Identifier> entries, UnaryOperator<Identifier> iconProvider, boolean textOnIcon, Consumer<Identifier> onRightClick) {
 		String filter = searchBuffer.get().toLowerCase();
 
-		ImGui.beginChild("##grid_" + typeId, 0, 0, false);
-		ImGui.pushStyleVar(ImGuiStyleVar.ItemSpacing, 4, 4);
-		try {
+		g.scrollableRegion("##grid_" + typeId, 0, 0, false, () -> g.withStack(() -> {
+			g.setStyleVar(ImGuiStyleVar.ItemSpacing, 4, 4);
 
 			float windowVisibleX2 = ImGui.getWindowPos().x + ImGui.getWindowContentRegionMax().x;
 			float styleSpacingX = ImGui.getStyle().getItemSpacingX();
@@ -227,58 +226,53 @@ public class CataloguePanel extends Panel {
 					continue;
 				}
 
-				ImGui.pushID(name);
+				g.withId(name, () -> {
+					Identifier iconToLoad = iconProvider.apply(location);
+					var texture = getOrLoadIcon(iconToLoad);
 
-				Identifier iconToLoad = iconProvider.apply(location);
-				var texture = getOrLoadIcon(iconToLoad);
-
-				if (texture != null) {
-					g.drawImageButton(texture, ITEM_SIZE, ITEM_SIZE);
-					if (textOnIcon) {
-						drawLetterOverlay(location);
-					}
-				} else {
-					drawFallback(iconToLoad);
-				}
-
-				if (ImGui.isItemClicked(ImGuiMouseButton.Right)) {
-					onRightClick.accept(location);
-				}
-
-				CataloguePayload payload = new CataloguePayload(
-					location,
-					typeId,
-					List.of(location.getNamespace()),
-					iconToLoad,
-					texture,
-					location.toString()
-				);
-
-				if (ImGui.beginDragDropSource()) {
-					ImGui.setDragDropPayload("CATALOGUE_ENTRY", payload);
-					ImGui.text("Placing " + typeId + ": " + name);
 					if (texture != null) {
-						g.drawImageButton(texture, 32, 32);
+						g.drawImageButton(texture, ITEM_SIZE, ITEM_SIZE);
+						if (textOnIcon) {
+							drawLetterOverlay(location);
+						}
+					} else {
+						drawFallback(iconToLoad);
 					}
-					ImGui.endDragDropSource();
-				}
 
-				if (ImGui.isItemHovered()) {
-					ImGui.setTooltip(name);
-				}
+					if (ImGui.isItemClicked(ImGuiMouseButton.Right)) {
+						onRightClick.accept(location);
+					}
 
-				float lastButtonX2 = ImGui.getItemRectMax().x;
-				float nextButtonX2 = lastButtonX2 + styleSpacingX + ITEM_SIZE;
-				if (nextButtonX2 < windowVisibleX2) {
-					ImGui.sameLine();
-				}
+					CataloguePayload payload = new CataloguePayload(
+						location,
+						typeId,
+						List.of(location.getNamespace()),
+						iconToLoad,
+						texture,
+						location.toString()
+					);
 
-				ImGui.popID();
+					if (ImGui.beginDragDropSource()) {
+						ImGui.setDragDropPayload("CATALOGUE_ENTRY", payload);
+						ImGui.text("Placing " + typeId + ": " + name);
+						if (texture != null) {
+							g.drawImageButton(texture, 32, 32);
+						}
+						ImGui.endDragDropSource();
+					}
+
+					if (ImGui.isItemHovered()) {
+						ImGui.setTooltip(name);
+					}
+
+					float lastButtonX2 = ImGui.getItemRectMax().x;
+					float nextButtonX2 = lastButtonX2 + styleSpacingX + ITEM_SIZE;
+					if (nextButtonX2 < windowVisibleX2) {
+						ImGui.sameLine();
+					}
+				});
 			}
-		} finally {
-			ImGui.popStyleVar();
-			ImGui.endChild();
-		}
+		}));
 	}
 
 	private void drawLetterOverlay(Identifier location) {

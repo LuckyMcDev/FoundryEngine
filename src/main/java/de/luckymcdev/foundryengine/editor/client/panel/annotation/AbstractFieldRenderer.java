@@ -32,22 +32,13 @@ public abstract class AbstractFieldRenderer<A extends Annotation> implements Fie
 
 	@Override
 	public final void render(FieldDescriptor d, A a, Panel panel, ImGraphicsExtractor g) {
-		ImGui.pushID(d.field().getName());
-		try {
+		g.withId(d.field().getName(), () -> {
 			boolean dis = disabled(d, a, panel);
-			if (dis) {
-				ImGui.beginDisabled(true);
-			}
-			widget(d, a, panel, g);
-			if (dis) {
-				ImGui.endDisabled();
-			}
+			g.withDisabled(dis, () -> widget(d, a, panel, g));
 
 			if (ImGui.isItemHovered() && !d.tooltip().isEmpty()) {
 				ImGui.setTooltip(d.tooltip());
 			}
-		} finally {
-			ImGui.popID();
-		}
+		});
 	}
 }

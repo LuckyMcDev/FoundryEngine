@@ -26,12 +26,12 @@ public class EffectPanel extends Panel {
 	@Override
 	public void content(ImGraphicsExtractor g) {
 		if (!PostProcessingMod.isEnabled()) {
-			g.centeredMessage("Post Processing is disabled.");
+			g.emptyState("Post Processing is disabled.");
 			return;
 		}
 		var mgr = Client.getPostEffectManager();
 		if (mgr == null) {
-			g.centeredMessage("Post Processing is unavailable.");
+			g.emptyState("Post Processing is unavailable.");
 			return;
 		}
 		List<PostEffectEntry> entries = mgr.getRegistry().getEntries();
@@ -47,65 +47,61 @@ public class EffectPanel extends Panel {
 		ImGui.spacing();
 
 		if (entries.isEmpty()) {
-			g.centeredMessage("No post-processing effects registered.");
+			g.emptyState("No post-processing effects registered.");
 			return;
 		}
 
 		for (var entry : entries) {
-			renderEffectCard(entry);
+			renderEffectCard(g, entry);
 		}
 
 		ImGui.dummy(0, 4);
 
 		int activeCount = (int) entries.stream().filter(PostEffectEntry::isActive).count();
 		if (activeCount > 0) {
-			g.section("Active Effects");
-			for (var entry : entries) {
-				if (entry.isEnabled()) {
-					renderActiveIndicator(entry);
+			g.section("Active Effects", () -> {
+				for (var entry : entries) {
+					if (entry.isEnabled()) {
+						renderActiveIndicator(entry);
+					}
 				}
-			}
+			});
 		}
 	}
 
-	private void renderEffectCard(PostEffectEntry entry) {
+	private void renderEffectCard(ImGraphicsExtractor g, PostEffectEntry entry) {
 		boolean enabled = entry.isEnabled();
 		String path = entry.getId().getPath();
 
-		ImGui.pushStyleVar(ImGuiStyleVar.FramePadding, 8, 6);
-		ImGui.pushStyleColor(ImGuiCol.ChildBg, enabled ? 0x1A4CAF50 : 0x1A666666);
+		g.withStack(() -> {
+			g.setStyleVar(ImGuiStyleVar.FramePadding, 8, 6);
+			g.withStyleColor(ImGuiCol.ChildBg, enabled ? 0x1A4CAF50 : 0x1A666666, () ->
+				g.scrollableRegion("##effect_" + path, 0, ImGui.getTextLineHeightWithSpacing() + 20, true, () ->
+					g.withGroup(() -> {
+						if (ImGui.checkbox("##toggle_" + path, enabled)) {
+							entry.setEnabled(!enabled);
+						}
+						if (ImGui.isItemHovered()) {
+							ImGui.setTooltip(enabled ? "Disable effect" : "Enable effect");
+						}
 
-		ImGui.beginChild("##effect_" + path, 0, ImGui.getTextLineHeightWithSpacing() + 20, true);
-		ImGui.beginGroup();
+						ImGui.sameLine();
+						ImGui.textColored(enabled ? 0xFFCCCCCC : 0xFF666666, path);
 
-		if (ImGui.checkbox("##toggle_" + path, enabled)) {
-			entry.setEnabled(!enabled);
-		}
-		if (ImGui.isItemHovered()) {
-			ImGui.setTooltip(enabled ? "Disable effect" : "Enable effect");
-		}
-
-		ImGui.sameLine();
-		ImGui.textColored(enabled ? 0xFFCCCCCC : 0xFF666666, path);
-
-		ImGui.sameLine(ImGui.getContentRegionAvailX() + ImGui.getCursorPosX() - 16);
-		if (entry.isActive()) {
-			ImGui.textColored(0xFF4CAF50, ImGraphicsExtractor.icon(ImIcons.CIRCLE));
-			if (ImGui.isItemHovered()) {
-				ImGui.setTooltip("Effect is active");
-			}
-		} else if (enabled) {
-			ImGui.textDisabled(ImGraphicsExtractor.icon(ImIcons.CIRCLE));
-			if (ImGui.isItemHovered()) {
-				ImGui.setTooltip("Effect is loaded but not currently active");
-			}
-		}
-
-		ImGui.endGroup();
-		ImGui.endChild();
-
-		ImGui.popStyleColor();
-		ImGui.popStyleVar();
+						ImGui.sameLine(ImGui.getContentRegionAvailX() + ImGui.getCursorPosX() - 16);
+						if (entry.isActive()) {
+							ImGui.textColored(0xFF4CAF50, ImGraphicsExtractor.icon(ImIcons.CIRCLE));
+							if (ImGui.isItemHovered()) {
+								ImGui.setTooltip("Effect is active");
+							}
+						} else if (enabled) {
+							ImGui.textDisabled(ImGraphicsExtractor.icon(ImIcons.CIRCLE));
+							if (ImGui.isItemHovered()) {
+								ImGui.setTooltip("Effect is loaded but not currently active");
+							}
+						}
+					})));
+		});
 	}
 
 	private void renderActiveIndicator(PostEffectEntry entry) {

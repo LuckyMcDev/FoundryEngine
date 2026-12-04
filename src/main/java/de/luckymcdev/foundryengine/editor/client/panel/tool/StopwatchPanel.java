@@ -40,13 +40,14 @@ public class StopwatchPanel extends Panel {
 		ImGui.spacing();
 
 		g.setNextItemWidth(ImGui.getContentRegionAvailX());
-		ImGui.setWindowFontScale(2.5f);
-		String timeStr = g.timer(displayTime);
-		float textW = ImGui.calcTextSize(timeStr).x;
-		float avail = ImGui.getContentRegionAvailX();
-		ImGui.setCursorPosX(ImGui.getCursorPosX() + Math.max(0, (avail - textW) / 2));
-		ImGui.textColored(running ? 0xFF4CAF50 : 0xFFCCCCCC, timeStr);
-		ImGui.setWindowFontScale(1.0f);
+		g.withStack(() -> {
+			g.setFontScale(2.5f);
+			String timeStr = g.timer(displayTime);
+			float textW = ImGui.calcTextSize(timeStr).x;
+			float avail = ImGui.getContentRegionAvailX();
+			ImGui.setCursorPosX(ImGui.getCursorPosX() + Math.max(0, (avail - textW) / 2));
+			ImGui.textColored(running ? 0xFF4CAF50 : 0xFFCCCCCC, timeStr);
+		});
 
 		ImGui.spacing();
 		ImGui.separator();

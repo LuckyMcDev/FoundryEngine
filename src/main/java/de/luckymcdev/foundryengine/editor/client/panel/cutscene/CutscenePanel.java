@@ -8,12 +8,12 @@ import de.luckymcdev.foundryengine.cutscene.common.model.Cutscene;
 import de.luckymcdev.foundryengine.cutscene.common.util.LerpType;
 import de.luckymcdev.foundryengine.editor.client.config.PanelCategory;
 import de.luckymcdev.foundryengine.editor.client.panel.Panel;
+import de.luckymcdev.foundryengine.imgui.client.ImColorVariant;
 import de.luckymcdev.foundryengine.imgui.client.ImGraphicsExtractor;
 import de.luckymcdev.foundryengine.imgui.client.icon.ImIcons;
 import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
 import de.luckymcdev.foundryengine.util.common.color.Color;
 import imgui.ImGui;
-import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiColorEditFlags;
 import imgui.flag.ImGuiInputTextFlags;
 import imgui.flag.ImGuiSelectableFlags;
@@ -60,9 +60,9 @@ public class CutscenePanel extends Panel {
 		ImGui.separator();
 
 		List<Cutscene> cutscenes = CutsceneRenderer.getCutscenes();
-		renderLeftPanel(cutscenes);
+		renderLeftPanel(g, cutscenes);
 		ImGui.sameLine();
-		renderRightPanel(cutscenes);
+		renderRightPanel(g, cutscenes);
 	}
 
 	@Override
@@ -84,37 +84,36 @@ public class CutscenePanel extends Panel {
 		});
 	}
 
-	private void renderLeftPanel(List<Cutscene> cutscenes) {
-		ImGui.beginChild("##cutscene_list", 180.0f, 0, true);
-
-		if (showNewForm) {
-			renderNewCutsceneForm();
-			ImGui.separator();
-		}
-
-		if (cutscenes.isEmpty()) {
-			ImGui.textDisabled("No cutscenes.");
-		} else {
-			for (int i = 0; i < cutscenes.size(); i++) {
-				Cutscene c = cutscenes.get(i);
-				boolean sel = (i == selectedIndex);
-
-				ImGui.pushID(i);
-				Color color = new Color(c.getColorArgb());
-				ImGui.colorButton("##cs_color",
-					color.r(), color.g(), color.b(), color.a(),
-					0, 12, 12);
-				ImGui.sameLine();
-
-				if (ImGui.selectable(c.getName() + "##cs", sel, ImGuiSelectableFlags.None)) {
-					selectedIndex = sel ? -1 : i;
-					CutsceneUiState.setSelected(selectedIndex >= 0 ? cutscenes.get(selectedIndex) : null);
-				}
-				ImGui.popID();
+	private void renderLeftPanel(ImGraphicsExtractor g, List<Cutscene> cutscenes) {
+		g.scrollableRegion("##cutscene_list", 180.0f, 0, true, () -> {
+			if (showNewForm) {
+				renderNewCutsceneForm();
+				ImGui.separator();
 			}
-		}
 
-		ImGui.endChild();
+			if (cutscenes.isEmpty()) {
+				g.emptyState("No cutscenes.");
+			} else {
+				for (int i = 0; i < cutscenes.size(); i++) {
+					int index = i;
+					Cutscene c = cutscenes.get(i);
+					boolean sel = (i == selectedIndex);
+
+					g.withId(i, () -> {
+						Color color = new Color(c.getColorArgb());
+						ImGui.colorButton("##cs_color",
+							color.r(), color.g(), color.b(), color.a(),
+							ImGuiColorEditFlags.NoAlpha, 12, 12);
+						ImGui.sameLine();
+
+						if (ImGui.selectable(c.getName() + "##cs", sel, ImGuiSelectableFlags.None)) {
+							selectedIndex = sel ? -1 : index;
+							CutsceneUiState.setSelected(selectedIndex >= 0 ? cutscenes.get(selectedIndex) : null);
+						}
+					});
+				}
+			}
+		});
 	}
 
 	private void renderNewCutsceneForm() {
@@ -137,33 +136,30 @@ public class CutscenePanel extends Panel {
 		}
 	}
 
-	private void renderRightPanel(List<Cutscene> cutscenes) {
-		ImGui.beginChild("##cutscene_detail", 0, 0, false);
+	private void renderRightPanel(ImGraphicsExtractor g, List<Cutscene> cutscenes) {
+		g.scrollableRegion("##cutscene_detail", 0, 0, false, () -> {
+			if (selectedIndex < 0 || selectedIndex >= cutscenes.size()) {
+				g.emptyState("Select a cutscene on the left.");
+				CutsceneUiState.setSelected(null);
+				Client.getCutsceneManager().clearPreview();
+				return;
+			}
 
-		if (selectedIndex < 0 || selectedIndex >= cutscenes.size()) {
-			ImGui.textDisabled("Select a cutscene on the left.");
-			CutsceneUiState.setSelected(null);
-			Client.getCutsceneManager().clearPreview();
-			ImGui.endChild();
-			return;
-		}
+			Cutscene c = cutscenes.get(selectedIndex);
+			CutsceneUiState.setSelected(c);
 
-		Cutscene c = cutscenes.get(selectedIndex);
-		CutsceneUiState.setSelected(c);
+			ImGui.text(c.getName());
+			renderCutsceneColorPicker(c);
+			ImGui.separator();
 
-		ImGui.text(c.getName());
-		renderCutsceneColorPicker(c);
-		ImGui.separator();
+			renderNodeRotationEditor(g, c);
+			ImGui.separator();
 
-		renderNodeRotationEditor(c);
-		ImGui.separator();
+			renderPlaybackControls(g, c);
+			ImGui.separator();
 
-		renderPlaybackControls(c);
-		ImGui.separator();
-
-		renderDeleteButton(c);
-
-		ImGui.endChild();
+			renderDeleteButton(g, c);
+		});
 	}
 
 	private void renderCutsceneColorPicker(Cutscene c) {
@@ -172,7 +168,8 @@ public class CutscenePanel extends Panel {
 
 		ImGui.sameLine();
 		ImGui.setNextItemWidth(120);
-		if (ImGui.colorEdit4("##cs_track_color", col, ImGuiColorEditFlags.NoInputs)) {
+		if (ImGui.colorEdit4("##cs_track_color", col,
+			ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.AlphaPreviewHalf)) {
 			c.setColorArgb(new Color(col[0], col[1], col[2], col[3]).argb());
 			ClientPacketDistributor.sendToServer(new CutscenePacket(Client.getCutsceneEditor().toNbt()));
 		}
@@ -181,7 +178,7 @@ public class CutscenePanel extends Panel {
 		}
 	}
 
-	private void renderNodeRotationEditor(Cutscene c) {
+	private void renderNodeRotationEditor(ImGraphicsExtractor g, Cutscene c) {
 		if (selectedIndex != lastSelectedCutsceneIndex) {
 			lastSelectedCutsceneIndex = selectedIndex;
 			selectedNodeIndex.set(0);
@@ -192,7 +189,7 @@ public class CutscenePanel extends Panel {
 
 		int anchors = c.getAnchorPointCount();
 		if (anchors <= 0) {
-			ImGui.textDisabled("No nodes.");
+			g.emptyState("No nodes.");
 			return;
 		}
 
@@ -256,7 +253,7 @@ public class CutscenePanel extends Panel {
 		}
 	}
 
-	private void renderPlaybackControls(Cutscene c) {
+	private void renderPlaybackControls(ImGraphicsExtractor g, Cutscene c) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) {
 			return;
@@ -310,29 +307,21 @@ public class CutscenePanel extends Panel {
 
 		if (Client.getCutsceneManager().inCutscene()) {
 			ImGui.sameLine();
-			ImGui.pushStyleColor(ImGuiCol.Button, 0.70f, 0.20f, 0.20f, 1.0f);
-			ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.80f, 0.25f, 0.25f, 1.0f);
-			ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.60f, 0.15f, 0.15f, 1.0f);
-			if (ImGui.button(ImIcons.STOP + " Cancel")) {
+			if (g.button(ImIcons.STOP + " Cancel", ImColorVariant.RED)) {
 				ClientPacketDistributor.sendToServer(CutscenePacket.cancelAction(playerName));
 				setStatus("Cutscene cancelled.");
 			}
-			ImGui.popStyleColor(3);
 		}
 	}
 
-	private void renderDeleteButton(Cutscene c) {
+	private void renderDeleteButton(ImGraphicsExtractor g, Cutscene c) {
 		ImGui.spacing();
-		ImGui.pushStyleColor(ImGuiCol.Button, 0.55f, 0.10f, 0.10f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonHovered, 0.70f, 0.15f, 0.15f, 1.0f);
-		ImGui.pushStyleColor(ImGuiCol.ButtonActive, 0.45f, 0.08f, 0.08f, 1.0f);
-		if (ImGui.button(ImIcons.TRASH + " Delete " + c.getName())) {
+		if (g.button(ImIcons.TRASH + " Delete " + c.getName(), ImColorVariant.RED)) {
 			ClientPacketDistributor.sendToServer(CutscenePacket.removeAction(c.getName()));
 			selectedIndex = -1;
 			CutsceneUiState.setSelected(null);
 			setStatus("Deleted: " + c.getName());
 		}
-		ImGui.popStyleColor(3);
 	}
 
 	private void requestSync() {
