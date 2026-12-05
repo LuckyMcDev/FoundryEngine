@@ -2,6 +2,7 @@ package de.luckymcdev.foundryengine.script.client;
 
 import de.luckymcdev.foundryengine.Client;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
@@ -11,12 +12,15 @@ import net.minecraft.network.chat.Component;
 public class MaliciousScriptScreen extends Screen {
 	private static final Component TITLE = Component.literal("Warning: Script Sandbox Disabled")
 		.withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
-	private static final Component MESSAGE = Component.literal(
-		"The developer of this modpack has disabled the script classloader restrictions.\n\n"
-			+ "Scripts can now access arbitrary Java classes, which means they can read and write files, "
-			+ "run programs and access the network on your computer.\n\n"
-			+ "Only continue if you trust the source of this modpack.");
+	private static final Component MESSAGE = Component.literal("""
+		The developer of this modpack has disabled the script classloader restrictions.
 
+		Scripts can now access arbitrary Java classes, which means they can read and write files, run programs and access the network on your computer.
+
+		Only continue if you trust the source of this modpack.
+		
+		Both accepting and Declining will close the game and you will have to restart.
+		""");
 	private final Screen parent;
 	private final Runnable onAccept;
 	private final Runnable onDecline;
@@ -50,7 +54,7 @@ public class MaliciousScriptScreen extends Screen {
 
 	private void finish(Runnable action) {
 		action.run();
-		Client.setScreen(parent);
+		Minecraft.getInstance().stop();
 	}
 
 	@Override
