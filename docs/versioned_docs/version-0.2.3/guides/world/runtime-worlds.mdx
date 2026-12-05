@@ -1,0 +1,62 @@
+---
+sidebar_position: 9
+---
+
+# Create a runtime world
+
+**Applies to:** server-side Java extensions and Groovy bundle scripts. Server scripts can use the `EngineLevels` facade to open temporary or persistent runtime worlds.
+
+Runtime worlds are server-side `ServerLevel` instances. `RuntimeLevelConfig` describes the dimension type, generator, game rules, seed, clock behavior, and persistence behavior. Create and manage them on the server thread, from a server entrypoint where the server and its overworld are available.
+
+## Configure a level
+
+```groovy
+import de.luckymcdev.foundryengine.Server
+import de.luckymcdev.foundryengine.world.common.level.EngineLevels
+import de.luckymcdev.foundryengine.world.common.level.runtime.RuntimeLevelConfig
+import net.minecraft.resources.Identifier
+
+def server = Server.getServer()
+def config = new RuntimeLevelConfig()
+        .setGenerator(server.overworld().getChunkSource().getGenerator())
+        .setSeed(1234L)
+        .setShouldTickTime(false)
+        .setMirrorOverworldGameRules(true)
+        .setMirrorOverworldDifficulty(true)
+        .setMirrorOverworldClocks(true)
+```
+
+The configuration is fluent. You can also set a dimension type, game rules, flat-world behavior, initial game time, and a custom `RuntimeLevel` constructor. Set a chunk generator explicitly; using the overworld generator, as above, is a convenient default.
+
+## Add and remove a level
+
+`EngineLevels` registers the dimension, constructs the level, posts the normal level-load event, and ticks the level once before returning a `RuntimeLevelHandle`:
+
+```groovy
+def levels = EngineLevels.get(server)
+def handle = levels.openTemporaryLevel(
+        Identifier.fromNamespaceAndPath("mybundle", "arena"), config)
+def arena = handle.asLevel()
+```
+
+`openTemporaryLevel` creates a level that is not saved and is deleted when the server exits. Use the returned handle to access or remove it:
+
+```groovy
+handle.delete()  // queue deletion, including the temporary level directory
+```
+
+Use `getOrOpenPersistentLevel(id, config)` for a level that saves across restarts. Call it again after a restart to restore that level. `handle.unload()` saves and removes a persistent level; `handle.delete()` removes it and deletes its dimension directory. Temporary handles are deleted when the server exits.
+
+## Constraints
+
+- Runtime levels are created and managed on the server.
+- Use a unique dimension identifier. An existing dimension key may collide with the runtime level.
+- A dimension type must resolve from the server registry when the configuration uses a `ResourceKey`.
+- Temporary levels are removed from the server registry when deleted or unloaded.
+
+## Related
+
+- [Runtime worlds concept](../../concepts/runtime-worlds)
+- [`EngineLevels`](pathname:///javadoc/de/luckymcdev/foundryengine/world/common/level/EngineLevels.html)
+- [`RuntimeLevelHandle`](pathname:///javadoc/de/luckymcdev/foundryengine/world/common/level/runtime/RuntimeLevelHandle.html)
+- [`RuntimeLevelConfig`](pathname:///javadoc/de/luckymcdev/foundryengine/world/common/level/runtime/RuntimeLevelConfig.html)

@@ -1,15 +1,12 @@
-## 0.2.3
+## 0.2.4
 
 ---
 
-- Add Maven based Library support to Bundles.
-- Rewrite the Engines paths to not be in Common anymore but in EnginePaths
-- Make all "optional" Features of the engine toggleable, like Cutscenes, Areas, and others.
-- Fix a Script Engine Error.
-- Fix GameData not being per world
-- Expand ImGui Glyph Icon support
-- Replace Easings with Minecraft EasingType
-- Fix a NPE in Post Processing System
-- add a new and improved Skybox System for Shader and Texture-based Skyboxes
+- Add Annotation driven Panel Creation
+- Remove Unused code
+- Refactor Panels to have a more uniform look
+- Rewrite waypoint system
+- Replace the manager system again
+- Fix Sandbox Waiver Screen (with FM in particular)
 
 ---
