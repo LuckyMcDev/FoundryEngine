@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EnginePaths;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
+import de.luckymcdev.foundryengine.config.StartupConfig;
 import de.luckymcdev.foundryengine.data.common.gen.BundleDataGenerator;
 import de.luckymcdev.foundryengine.bundle.common.BundleManager;
 import de.luckymcdev.foundryengine.bundle.server.command.EvalCommand;
@@ -12,6 +13,7 @@ import de.luckymcdev.foundryengine.event.common.BundleEvents;
 import de.luckymcdev.foundryengine.network.common.packet.BundleHashPacket;
 import de.luckymcdev.foundryengine.pack.server.DynamicPackRepository;
 import de.luckymcdev.foundryengine.pack.server.ResourcePackMerger;
+import de.luckymcdev.foundryengine.script.common.sandbox.SandboxWaiver;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.minecraft.server.packs.PackType;
@@ -26,7 +28,6 @@ import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -85,6 +86,12 @@ public final class BundleMod implements EngineModPart {
 		Common.getNetworkManager().register(BundleHashPacket.DEFINITION);
 		BundleEvents.Internal.postCommonSetup(event);
 		BundleDataGenerator.runAll();
+	}
+
+	public static boolean scriptWaiverPending() {
+		return BundleMod.isEnabled()
+			&& StartupConfig.DISABLE_CLASS_FILTER.get()
+			&& !SandboxWaiver.isAccepted();
 	}
 
 	private void extractGradleTemplates() {

@@ -71,12 +71,6 @@ public final class BundleClientMod {
 		event.register(Common.id("bundles_info"), new BundleDebugEntry(Common.getBundleManager()));
 	}
 
-	public static boolean shouldDeferCompleteModLoading() {
-		return BundleMod.isEnabled()
-			&& StartupConfig.DISABLE_CLASS_FILTER.get()
-			&& !SandboxWaiver.isAccepted();
-	}
-
 	public static void showClassFilterScreen(Runnable onComplete) {
 		var parent = Client.getCurrentScreen();
 		Minecraft.getInstance().execute(() ->

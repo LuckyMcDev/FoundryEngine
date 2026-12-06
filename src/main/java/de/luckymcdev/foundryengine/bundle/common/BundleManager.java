@@ -3,6 +3,7 @@ package de.luckymcdev.foundryengine.bundle.common;
 import com.mojang.logging.LogUtils;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EnginePaths;
+import de.luckymcdev.foundryengine.bundle.BundleMod;
 import de.luckymcdev.foundryengine.bundle.common.modcompat.BundleModContainer;
 import de.luckymcdev.foundryengine.bundle.common.modcompat.BundleModFile;
 import de.luckymcdev.foundryengine.bundle.common.modcompat.BundleModFileInfo;
@@ -100,7 +101,7 @@ public class BundleManager implements EngineManager {
 	}
 
 	public void onServerAboutToStart(ServerAboutToStartEvent event) {
-		setServer(event.getServer());
+		server = event.getServer();
 	}
 
 	public void onServerStarting(ServerStartingEvent event) {
@@ -109,7 +110,7 @@ public class BundleManager implements EngineManager {
 	}
 
 	public void onServerStopping(ServerStoppingEvent event) {
-		setServer(null);
+		server = null;
 	}
 
 	/**
@@ -171,6 +172,10 @@ public class BundleManager implements EngineManager {
 	 * Loads common scripts for all registered bundles.
 	 */
 	public void loadCommonScripts() {
+		if(BundleMod.scriptWaiverPending()) {
+			LOGGER.info("Script waiver pending, skipping common bundle scripts.");
+			return;
+		}
 		LOGGER.info("Loading common bundle scripts...");
 		loadScripts("common", Bundle::loadCommon);
 	}
@@ -180,6 +185,10 @@ public class BundleManager implements EngineManager {
 	 * Call this from the client dist entrypoint during client setup.
 	 */
 	public void loadClientScripts() {
+		if(BundleMod.scriptWaiverPending()) {
+			LOGGER.info("Script waiver pending, skipping client bundle scripts.");
+			return;
+		}
 		LOGGER.info("Loading client bundle scripts...");
 		loadScripts("client", Bundle::loadClient);
 	}
@@ -189,6 +198,10 @@ public class BundleManager implements EngineManager {
 	 * Call this from the server dist entrypoint during server setup.
 	 */
 	public void loadServerScripts() {
+		if(BundleMod.scriptWaiverPending()) {
+			LOGGER.info("Script waiver pending, skipping server bundle scripts.");
+			return;
+		}
 		LOGGER.info("Loading server bundle scripts...");
 		loadScripts("server", Bundle::loadServer);
 	}
