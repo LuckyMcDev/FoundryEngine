@@ -31,8 +31,10 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.slf4j.Logger;
 
 import java.io.IOException;
+import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 /**
@@ -100,7 +102,7 @@ public final class BundleMod implements EngineModPart {
 			String path = "assets/foundryengine/gradle/" + fileName;
 			try (var stream = getClass().getClassLoader().getResourceAsStream(path)) {
 				if (stream != null) {
-					Files.copy(stream, EnginePaths.GAMEDIR.resolve(fileName));
+					Files.copy(stream, EnginePaths.GAMEDIR.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
 					LOGGER.debug("Extracted gradle template: {}", fileName);
 				}
 			} catch (Exception e) {

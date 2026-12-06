@@ -26,6 +26,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.NeoForgeVersion;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -155,5 +156,14 @@ public final class Common {
 		for (var c : EVENT_CLEARERS) {
 			c.run();
 		}
+	}
+
+	public static void writeNeoForgeVersion() {
+		String version = NeoForgeVersion.getVersion();
+		String current = EnginePaths.getFileContent(EnginePaths.NEOFORGE_VERSION).trim();
+		if (version.equals(current)) {
+			return;
+		}
+		EnginePaths.writeFile(EnginePaths.NEOFORGE_VERSION, version);
 	}
 }

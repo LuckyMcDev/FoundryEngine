@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -223,6 +224,22 @@ public class CutsceneCommand implements EngineCommand {
 		return 1;
 	}
 
+	private static @Nullable Integer getOptionalIntBoxed(CommandContext<CommandSourceStack> ctx, String key) {
+		try {
+			return ctx.getArgument(key, Integer.class);
+		} catch (IllegalArgumentException ex) {
+			return null;
+		}
+	}
+
+	private static @Nullable String getOptionalStringBoxed(CommandContext<CommandSourceStack> ctx, String key) {
+		try {
+			return StringArgumentType.getString(ctx, key);
+		} catch (IllegalArgumentException ex) {
+			return null;
+		}
+	}
+
 	private int play(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		CommandSourceStack source = ctx.getSource();
 		ServerLevel level = source.getLevel();
@@ -231,32 +248,16 @@ public class CutsceneCommand implements EngineCommand {
 		Identifier id = IdentifierArgument.getId(ctx, "name");
 		String name = id.getPath();
 
-		var manager = cutsceneManager;
-		Cutscene cutscene = manager.find(level.dimension(), name);
+		Integer length = getOptionalIntBoxed(ctx, "length");
+		Integer holdStart = getOptionalIntBoxed(ctx, "holdStart");
+		Integer holdEnd = getOptionalIntBoxed(ctx, "holdEnd");
+		String easing = getOptionalStringBoxed(ctx, "easing");
 
-		if (cutscene == null) {
+		boolean success = cutsceneManager.play(targetPlayer, level, name, length, holdStart, holdEnd, easing, sessionManager);
+		if (!success) {
 			sendFailure(ctx, "No cutscene found with name: " + name);
 			return 0;
 		}
-
-		int length = getOptionalInt(ctx, "length", cutscene.getDefaultLength());
-		int holdStart = getOptionalInt(ctx, "holdStart", cutscene.getDefaultHoldStart());
-		int holdEnd = getOptionalInt(ctx, "holdEnd", cutscene.getDefaultHoldEnd());
-
-		String easingName = getOptionalString(ctx, "easing", cutscene.getDefaultEasing());
-		LerpType easing = LerpType.fromString(easingName);
-
-		CompoundTag tag = new CompoundTag();
-		tag.putString("PlayName", name);
-		tag.putString("LerpType", easing.name());
-		tag.putInt("Length", length);
-		tag.putInt("holdStart", holdStart);
-		tag.putInt("holdEnd", holdEnd);
-
-		manager.syncToAll();
-		int total = length + holdStart + holdEnd + cutscene.getTotalAnchorHoldTicks();
-		sessionManager.addInstance(targetPlayer, total);
-		PacketDistributor.sendToPlayer(targetPlayer, new CutscenePacket(tag));
 
 		return 1;
 	}

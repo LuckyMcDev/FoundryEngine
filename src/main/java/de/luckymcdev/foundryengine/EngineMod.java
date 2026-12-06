@@ -3,6 +3,7 @@ package de.luckymcdev.foundryengine;
 import com.mojang.logging.LogUtils;
 import de.luckymcdev.foundryengine.bundle.common.BundleManager;
 import de.luckymcdev.foundryengine.game.common.GameManager;
+import de.luckymcdev.foundryengine.log.common.EngineLogAppender;
 import de.luckymcdev.foundryengine.network.common.NetworkManager;
 import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
 import de.luckymcdev.foundryengine.script.common.ScriptManager;
@@ -68,6 +69,9 @@ public class EngineMod {
 	public EngineMod(IEventBus modBus, ModContainer modContainer) {
 		EngineMod.modBus = modBus;
 		EngineMod.modVersion = modContainer.getModInfo().getVersion();
+
+		Common.writeNeoForgeVersion();
+		EngineLogAppender.Holder.addAppender();
 
 		var network = Common.getManagers().register(new NetworkManager());
 		var savedData = Common.getManagers().register(new SavedDataManager(network));

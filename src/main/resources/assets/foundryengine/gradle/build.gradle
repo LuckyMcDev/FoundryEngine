@@ -1,64 +1,74 @@
 plugins {
-    id 'net.neoforged.moddev' version '2.0.140'
+	id 'net.neoforged.moddev' version '2.0.140'
 }
 
-neoForge {
-    version = rootProject.findProperty('neo_version') ?: '26.1.2.94'
+def neoforgeVersionFile = rootProject.file('FoundryEngine/.cache/neoforge_version.txt')
+if (!neoforgeVersionFile.exists()) {
+	throw new GradleException("Missing ${neoforgeVersionFile}.")
+}
+def neoVersion = neoforgeVersionFile.text.trim()
+if (neoVersion.isEmpty()) {
+	throw new GradleException("${neoforgeVersionFile} is empty; expected a NeoForge version like '26.1.2.94'.")
+}
+logger.lifecycle("FoundryEngine: NeoForge version {} (from {})", neoVersion, neoforgeVersionFile)
 
-    runs {
-        configureEach {
-            gameDirectory = file('.')
-        }
-        client {
-            client()
-        }
-        server {
-            server()
-            programArguments.add('--nogui')
-        }
-    }
+neoForge {
+	version = neoVersion
+
+	runs {
+		configureEach {
+			gameDirectory = file('.')
+		}
+		client {
+			client()
+		}
+		server {
+			server()
+			programArguments.add('--nogui')
+		}
+	}
 }
 
 subprojects {
-    apply plugin: 'groovy'
-    apply plugin: 'java-library'
-    apply plugin: 'net.neoforged.moddev'
+	apply plugin: 'groovy'
+	apply plugin: 'java-library'
+	apply plugin: 'net.neoforged.moddev'
 
-    java.toolchain.languageVersion = JavaLanguageVersion.of(
-        rootProject.findProperty('java_version') ?: '25'
-    )
+	java.toolchain.languageVersion = JavaLanguageVersion.of(
+			rootProject.findProperty('java_version') ?: '25'
+	)
 
-    neoForge {
-        version = rootProject.findProperty('neo_version') ?: '26.1.2.94'
-    }
+	neoForge {
+		version = neoVersion
+	}
 
-    sourceSets {
-        main {
-            groovy {
-                srcDirs = ['scripts']
-            }
-            resources {
-                srcDirs = ['.']
-                include '*.bundles.toml'
-                include 'assets/**'
-                include 'data/**'
-            }
-        }
-    }
+	sourceSets {
+		main {
+			groovy {
+				srcDirs = ['scripts']
+			}
+			resources {
+				srcDirs = ['.']
+				include '*.bundles.toml'
+				include 'assets/**'
+				include 'data/**'
+			}
+		}
+	}
 
-    repositories {
-        mavenLocal()
-        mavenCentral()
-        maven { url = 'https://maven.neoforged.net/releases' }
-        maven { url = 'https://maven.latvian.dev/releases' }
-    }
+	repositories {
+		mavenLocal()
+		mavenCentral()
+		maven { url = 'https://maven.neoforged.net/releases' }
+		maven { url = 'https://maven.latvian.dev/releases' }
+	}
 
-    dependencies {
-        implementation "org.apache.groovy:groovy:${rootProject.findProperty('groovy_version') ?: '5.0.4'}"
+	dependencies {
+		implementation "org.apache.groovy:groovy:${rootProject.findProperty('groovy_version') ?: '5.0.4'}"
 
-        def modsDir = rootProject.file(rootProject.findProperty('mods_path') ?: 'mods')
-        if (modsDir.exists()) {
-            implementation fileTree(modsDir) { include '*.jar' }
-        }
-    }
+		def modsDir = rootProject.file(rootProject.findProperty('mods_path') ?: 'mods')
+		if (modsDir.exists()) {
+			implementation fileTree(modsDir) { include '*.jar' }
+		}
+	}
 }

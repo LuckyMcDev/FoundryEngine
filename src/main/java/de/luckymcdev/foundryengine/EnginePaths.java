@@ -31,6 +31,7 @@ public interface EnginePaths {
 	Path DUMPS = dir(CACHE.resolve("dumps"));
 	Path GAME = dir(CACHE.resolve("game"));
 	Path ENGINE_DATA = CACHE.resolve("engine.dat");
+	Path NEOFORGE_VERSION = CACHE.resolve("neoforge_version.txt");
 	Path PAKKU_FILE = dir(CACHE.resolve("pakku")).resolve("pakku.jar");
 	boolean IS_PAKKU = PAKKU_FILE.toFile().exists();
 	Path LIBRARIES = dir(CACHE.resolve("libraries"));
@@ -45,20 +46,21 @@ public interface EnginePaths {
 		return path;
 	}
 
-	static Path file(Path path, String content) {
-		if (Files.notExists(path)) {
-			try {
-				Files.createDirectories(path.getParent());
-				Files.writeString(path, content);
-			} catch (IOException e) {
-				LOGGER.error("Failed to create file: {}", path, e);
-			}
+	static Path writeFile(Path path, String content) {
+		try {
+			Files.createDirectories(path.getParent());
+			Files.writeString(path, content);
+		} catch (IOException e) {
+			LOGGER.error("Failed to write file: {}", path, e);
 		}
 		return path;
 	}
 
-	static Path file(Path path) {
-		return file(path, "");
+	static Path file(Path path, String content) {
+		if (Files.notExists(path)) {
+			writeFile(path, content);
+		}
+		return path;
 	}
 
 	/**

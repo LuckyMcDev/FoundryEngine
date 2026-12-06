@@ -4,6 +4,7 @@ import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.cutscene.common.model.Cutscene;
 import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.manager.common.Persistable;
+import de.luckymcdev.foundryengine.network.common.packet.editor.CutscenePacket;
 import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
 import de.luckymcdev.foundryengine.savedata.common.SaveSection;
 import net.minecraft.core.registries.Registries;
@@ -12,7 +13,9 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -43,6 +46,17 @@ public class CutsceneManager implements EngineManager, Persistable {
 		cutscenesByDimension.put(dimension, new ArrayList<>(cutscenes));
 	}
 
+	public @Nullable Cutscene find(String name) {
+		for (List<Cutscene> cutscenes : cutscenesByDimension.values()) {
+			for (Cutscene c : cutscenes) {
+				if (c.getName().equals(name)) {
+					return c;
+				}
+			}
+		}
+		return null;
+	}
+
 	public @Nullable Cutscene find(ResourceKey<Level> dimension, String name) {
 		for (Cutscene c : getCutscenes(dimension)) {
 			if (c.getName().equals(name)) {
@@ -50,6 +64,34 @@ public class CutsceneManager implements EngineManager, Persistable {
 			}
 		}
 		return null;
+	}
+
+	public boolean play(ServerPlayer player, ServerLevel level, String name,
+						@Nullable Integer length, @Nullable Integer holdStart,
+						@Nullable Integer holdEnd, @Nullable String easingName,
+						CutsceneSessionManager sessionManager) {
+		Cutscene cutscene = find(level.dimension(), name);
+		if (cutscene == null) {
+			return false;
+		}
+
+		int finalLength = length != null ? length : cutscene.getDefaultLength();
+		int finalHoldStart = holdStart != null ? holdStart : cutscene.getDefaultHoldStart();
+		int finalHoldEnd = holdEnd != null ? holdEnd : cutscene.getDefaultHoldEnd();
+		String finalEasing = easingName != null ? easingName : cutscene.getDefaultEasing();
+
+		CompoundTag tag = new CompoundTag();
+		tag.putString("PlayName", name);
+		tag.putString("LerpType", finalEasing);
+		tag.putInt("Length", finalLength);
+		tag.putInt("holdStart", finalHoldStart);
+		tag.putInt("holdEnd", finalHoldEnd);
+
+		syncToAll();
+		int total = finalLength + finalHoldStart + finalHoldEnd + cutscene.getTotalAnchorHoldTicks();
+		sessionManager.addInstance(player, total);
+		PacketDistributor.sendToPlayer(player, new CutscenePacket(tag));
+		return true;
 	}
 
 	public Collection<Identifier> getSuggestions(ServerLevel level) {
