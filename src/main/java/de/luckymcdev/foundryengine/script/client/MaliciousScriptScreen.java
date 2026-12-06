@@ -1,6 +1,7 @@
 package de.luckymcdev.foundryengine.script.client;
 
 import de.luckymcdev.foundryengine.Client;
+import de.luckymcdev.foundryengine.config.StartupConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -47,7 +48,14 @@ public class MaliciousScriptScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.literal("I understand the risks"), b -> finish(onAccept))
 			.bounds(width / 2 - 155, height - 50, 150, 20)
 			.build());
-		addRenderableWidget(Button.builder(Component.literal("Keep sandbox enabled"), b -> finish(onDecline))
+
+		String text;
+		if (StartupConfig.DISABLE_KEEP_SANDBOX_ENABLED_BUTTON.getAsBoolean()) {
+			text = "Quit Game";
+		} else {
+			text = "Keep sandbox enabled";
+		}
+		addRenderableWidget(Button.builder(Component.literal(text), b -> finish(onDecline))
 			.bounds(width / 2 + 5, height - 50, 150, 20)
 			.build());
 	}

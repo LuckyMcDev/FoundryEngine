@@ -11,6 +11,7 @@ public final class StartupConfig {
 	public static final ModConfigSpec.BooleanValue COMPATIBILITY_MODE_WARNING_SKIP;
 	public static final ModConfigSpec.BooleanValue SCRIPTING_ENABLED;
 	public static final ModConfigSpec.BooleanValue DISABLE_CLASS_FILTER;
+	public static final ModConfigSpec.BooleanValue DISABLE_KEEP_SANDBOX_ENABLED_BUTTON;
 	public static final ModConfigSpec.BooleanValue EVAL_COMMAND_ENABLED;
 	public static final ModConfigSpec.IntValue EVAL_COMMAND_PERMISSION;
 	public static final ModConfigSpec.IntValue SCRIPT_TIMEOUT_SECONDS;
@@ -49,6 +50,11 @@ public final class StartupConfig {
 			.comment("Requires approval by the user on first launch. If the user disagrees it will be set to false again.")
 			.translation("foundryengine.configuration.disable_class_filter")
 			.define("DISABLE_CLASS_FILTER", false);
+
+		DISABLE_KEEP_SANDBOX_ENABLED_BUTTON = builder
+			.comment("Disables the button to keep the script sandbox enabled, and replaces it with a 'Quit Game' Button")
+			.translation("foundryengine.configuration.disable_keep_sandbox_enabled_button")
+			.define("DISABLE_KEEP_SANDBOX_ENABLED_BUTTON", false);
 
 		Config.push(builder, "scripting", "Bundle scripting settings.");
 		SCRIPT_TIMEOUT_SECONDS = builder
