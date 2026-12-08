@@ -96,6 +96,7 @@ public final class BundleClientMod {
 	}
 
 	private static void onClassFilterDeclined() {
+		if(StartupConfig.DISABLE_KEEP_SANDBOX_ENABLED_BUTTON.get()) return;
 		StartupConfig.DISABLE_CLASS_FILTER.set(false);
 		StartupConfig.DISABLE_CLASS_FILTER.save();
 		StartupConfig.SPEC.save();
