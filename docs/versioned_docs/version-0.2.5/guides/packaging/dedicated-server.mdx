@@ -1,0 +1,37 @@
+---
+sidebar_position: 3
+title: Run a dedicated server
+description: Load bundles on a dedicated server with no client.
+---
+
+# Run a dedicated server
+
+**Applies to:** server operators and bundle authors.
+
+Common scripts load during bundle discovery; server scripts load when the server starts. Client scripts load during client setup and do not run on a dedicated server.
+
+## What runs where
+
+| Script folder     | Singleplayer | Dedicated server |
+|-------------------|--------------|------------------|
+| `scripts/common/` | runs         | runs             |
+| `scripts/server/` | runs         | runs             |
+| `scripts/client/` | runs         | does not run     |
+
+Common and server scripts can register content and server behavior. Client scripts can register client behavior. An integrated-world reload reloads client scripts; a dedicated server cannot reload scripts in remote client processes, so clients must restart after client-script changes.
+
+## Place the bundles
+
+Copy the bundle folders (or jars) into the server's bundle directory, the same path the client uses under the game directory. The server scans it at startup and loads every valid bundle.
+
+## Serve the client side
+
+For multiplayer you also need the client side on each player's machine:
+
+- The FoundryEngine mod itself, matching the server version.
+- Bundle files in the bundle directory, if the bundle registers items or blocks. Content that is only server-side (commands, stages, areas) needs no client copy.
+
+## Related
+
+- What a bundle contains: [Bundle layout](../bundle-metadata).
+- Distributing to players: [Distribute a bundle](distribute).

@@ -1,9 +1,7 @@
-## 0.2.5
+## 0.2.6
 
 ---
 
-- Add Config option for Sandbox Waiver Screen
-- Skip script loading if the sandbox waiver is not accepted.
-- Various Fixes to cutscenes, Gradle files and neoforge version update.
+- Fix functionality of the sandbox waiver screen config.
 
 ---
