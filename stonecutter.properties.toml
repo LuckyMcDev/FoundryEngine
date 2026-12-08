@@ -40,7 +40,6 @@ mod.mc_releases = "26.1.2"
 deps.neo_loader = "26.1.2.130"
 mod.neo_range = "[26.1.2.71,26.2)"
 mod.loader_range = "[4,)"
-mod.logo_key = "logoFile"
 
 ["26.2"]
 mod.mc = "26.2"
@@ -49,4 +48,3 @@ mod.mc_releases = "26.2"
 deps.neo_loader = "26.2.0.93"
 mod.neo_range = "[26.2,26.3)"
 mod.loader_range = "[4,)"
-mod.logo_key = "iconFile"

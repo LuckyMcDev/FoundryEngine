@@ -156,7 +156,6 @@ tasks {
             register("version", "mod.version")
             register("license", "mod.license")
             register("logo", "mod.logo")
-			register("logo_key", "mod.logo_key")
             register("credits", "mod.credits")
             register("authors", "mod.authors")
             register("description", "mod.description")

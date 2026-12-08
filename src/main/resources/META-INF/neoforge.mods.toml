@@ -6,7 +6,7 @@ license = "${license}"
 modId = "${id}"
 version = "${version}"
 displayName = "${name}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 credits = "${credits}"
 authors = "${authors}"
 description = "${description}"
@@ -18,7 +18,7 @@ displayName = "Foundry Engine: Areas"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Area definitions, management, and area interactions for Foundry Engine."
 
 [[mods]]
@@ -28,7 +28,7 @@ displayName = "Foundry Engine: Bundles"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Bundle discovery, scripting, and dynamic resource packs for Foundry Engine."
 
 [[mods]]
@@ -38,7 +38,7 @@ displayName = "Foundry Engine: Cutscenes"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Cutscene playback and screen effects for Foundry Engine."
 
 [[mods]]
@@ -48,7 +48,7 @@ displayName = "Foundry Engine: Dialogue"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Dialogue trees, sessions, and dialogue events for Foundry Engine."
 
 [[mods]]
@@ -58,7 +58,7 @@ displayName = "Foundry Engine: Editor"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Visual Editor Tools for Foundry Engine."
 
 [[mods]]
@@ -68,7 +68,7 @@ displayName = "Foundry Engine: Game"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Game sessions, stages, and runtime game management for Foundry Engine."
 
 [[mods]]
@@ -78,7 +78,7 @@ displayName = "Foundry Engine: Particle"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Particle effects and systems for Foundry Engine."
 
 [[mods]]
@@ -88,7 +88,7 @@ displayName = "Foundry Engine: Post Processing"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Post Processing Tools for Foundry Engine."
 
 [[mods]]
@@ -98,7 +98,7 @@ displayName = "Foundry Engine: Sound"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Sound management for Foundry Engine."
 
 [[mods]]
@@ -108,7 +108,7 @@ displayName = "Foundry Engine: Waypoints"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Waypoint storage and server lifecycle integration for Foundry Engine."
 
 [[mods]]
@@ -118,7 +118,7 @@ displayName = "Foundry Engine: World"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Runtime Dimensions Creation and other World tools for Foundry Engine."
 
 [[mods]]
@@ -128,7 +128,7 @@ displayName = "Foundry Engine: Skybox"
 license = "${license}"
 authors = "${authors}"
 credits = "${credits}"
-${logo_key} = "${logo}"
+iconFile = "${logo}"
 description = "Skybox management for Foundry Engine."
 
 
