@@ -28,8 +28,7 @@ public class InfoPanel extends Panel {
 
 		licenseFoundryEditor = new ImGuiCoreTextEditor(null, null, EditorTheme.dark().build());
 		licenseFoundryEditor.setReadOnly(true);
-		licenseFoundryEditor.setText("""
-			BSD 3-Clause-License - Copyright LuckyMcDev""");
+		licenseFoundryEditor.setText("BSD 3-Clause-License - Copyright LuckyMcDev");
 
 		licenseImGuiEditor = new ImGuiCoreTextEditor(null, null, EditorTheme.dark().build());
 		licenseImGuiEditor.setReadOnly(true);
