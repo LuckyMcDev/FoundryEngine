@@ -47,30 +47,6 @@ public final class BundleClientMod {
 		bus.addListener(this::onLoggingIn);
 	}
 
-	private void onClientSetup(FMLClientSetupEvent event) {
-		if (!BundleMod.isEnabled()) {
-			return;
-		}
-
-		event.enqueueWork(() -> {
-			Common.getBundleManager().loadClientScripts();
-			Common.getBundleManager().reportScriptErrors();
-
-			for (var container : Common.getBundleManager().getBundleContainers()) {
-				if (container instanceof BundleModContainer) {
-					container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-				}
-			}
-		});
-	}
-
-	private void onRegisterDebugEntry(RegisterDebugEntriesEvent event) {
-		if (!BundleMod.isEnabled()) {
-			return;
-		}
-		event.register(Common.id("bundles_info"), new BundleDebugEntry(Common.getBundleManager()));
-	}
-
 	public static void showClassFilterScreen(Runnable onComplete) {
 		var parent = Client.getCurrentScreen();
 		Minecraft.getInstance().execute(() ->
@@ -96,11 +72,37 @@ public final class BundleClientMod {
 	}
 
 	private static void onClassFilterDeclined() {
-		if(StartupConfig.DISABLE_KEEP_SANDBOX_ENABLED_BUTTON.get()) return;
+		if (StartupConfig.DISABLE_KEEP_SANDBOX_ENABLED_BUTTON.get()) {
+			return;
+		}
 		StartupConfig.DISABLE_CLASS_FILTER.set(false);
 		StartupConfig.DISABLE_CLASS_FILTER.save();
 		StartupConfig.SPEC.save();
 		Common.getScriptManager().unloadAll();
+	}
+
+	private void onClientSetup(FMLClientSetupEvent event) {
+		if (!BundleMod.isEnabled()) {
+			return;
+		}
+
+		event.enqueueWork(() -> {
+			Common.getBundleManager().loadClientScripts();
+			Common.getBundleManager().reportScriptErrors();
+
+			for (var container : Common.getBundleManager().getBundleContainers()) {
+				if (container instanceof BundleModContainer) {
+					container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+				}
+			}
+		});
+	}
+
+	private void onRegisterDebugEntry(RegisterDebugEntriesEvent event) {
+		if (!BundleMod.isEnabled()) {
+			return;
+		}
+		event.register(Common.id("bundles_info"), new BundleDebugEntry(Common.getBundleManager()));
 	}
 
 	private void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {

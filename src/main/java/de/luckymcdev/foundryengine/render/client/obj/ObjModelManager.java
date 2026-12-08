@@ -2,9 +2,9 @@ package de.luckymcdev.foundryengine.render.client.obj;
 
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.manager.common.EngineManager;
-import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;

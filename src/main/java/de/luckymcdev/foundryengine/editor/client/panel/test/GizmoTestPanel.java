@@ -28,14 +28,13 @@ public class GizmoTestPanel extends Panel {
 
 	// Kept alive so that toggling the bar off/on preserves button size and selection.
 	private final ImGuiGizmoMiniBar miniBar;
-
+	private final boolean showMesh = true;
 	private boolean showMiniBar = true;
 	private boolean showGrid = true;
 	private boolean showViewCube = true;
 	private boolean lockTransform = false;
 	private boolean lockView = false;
 	private int selectedTheme = 0;
-	private final boolean showMesh = true;
 
 	private GizmoTestPanel() {
 		super(new Builder(Common.id("gizmo_test"))

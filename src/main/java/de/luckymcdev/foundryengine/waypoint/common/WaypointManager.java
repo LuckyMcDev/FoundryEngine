@@ -2,8 +2,8 @@ package de.luckymcdev.foundryengine.waypoint.common;
 
 import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import de.luckymcdev.foundryengine.manager.common.Persistable;
-import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
 import de.luckymcdev.foundryengine.savedata.common.SaveSection;
+import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;

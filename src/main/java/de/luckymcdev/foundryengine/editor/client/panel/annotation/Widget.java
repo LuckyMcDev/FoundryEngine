@@ -5,7 +5,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Marks an annotation as a field-widget annotation discoverable by {@code FieldScanner}. */
+/**
+ * Marks an annotation as a field-widget annotation discoverable by {@code FieldScanner}.
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.ANNOTATION_TYPE)
 public @interface Widget {

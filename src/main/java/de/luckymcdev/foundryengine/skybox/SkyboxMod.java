@@ -6,7 +6,6 @@ import de.luckymcdev.foundryengine.skybox.client.SkyboxManager;
 import de.luckymcdev.foundryengine.skybox.client.SkyboxType;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
-import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;

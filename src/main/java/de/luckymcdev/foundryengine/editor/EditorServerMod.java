@@ -1,11 +1,9 @@
 package de.luckymcdev.foundryengine.editor;
 
 import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.config.ModuleConfig;
 import de.luckymcdev.foundryengine.network.common.packet.editor.GiveItemPacket;
 import de.luckymcdev.foundryengine.network.common.packet.explorer.ClientBoundExplorerPacket;
 import de.luckymcdev.foundryengine.network.common.packet.explorer.ServerBoundExplorerPacket;
-import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;

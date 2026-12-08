@@ -172,7 +172,7 @@ public class BundleManager implements EngineManager {
 	 * Loads common scripts for all registered bundles.
 	 */
 	public void loadCommonScripts() {
-		if(BundleMod.scriptWaiverPending()) {
+		if (BundleMod.scriptWaiverPending()) {
 			LOGGER.info("Script waiver pending, skipping common bundle scripts.");
 			return;
 		}
@@ -185,7 +185,7 @@ public class BundleManager implements EngineManager {
 	 * Call this from the client dist entrypoint during client setup.
 	 */
 	public void loadClientScripts() {
-		if(BundleMod.scriptWaiverPending()) {
+		if (BundleMod.scriptWaiverPending()) {
 			LOGGER.info("Script waiver pending, skipping client bundle scripts.");
 			return;
 		}
@@ -198,7 +198,7 @@ public class BundleManager implements EngineManager {
 	 * Call this from the server dist entrypoint during server setup.
 	 */
 	public void loadServerScripts() {
-		if(BundleMod.scriptWaiverPending()) {
+		if (BundleMod.scriptWaiverPending()) {
 			LOGGER.info("Script waiver pending, skipping server bundle scripts.");
 			return;
 		}

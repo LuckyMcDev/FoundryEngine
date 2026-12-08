@@ -39,8 +39,6 @@ public class AreaPanel extends Panel {
 	private final ImInt areaSizeZ = new ImInt(5);
 	private final ImInt areaOffsetY = new ImInt(0);
 	private final ImBoolean creatingBlockArea = new ImBoolean(false);
-	private float[] newAreaColor;
-	private int selectedIndex = -1;
 	private final PopUp createAreaPopup = new PopUp(
 		Common.id("area_create"), "Create Area", true,
 		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
@@ -51,6 +49,8 @@ public class AreaPanel extends Panel {
 		}
 	};
 	private final List<PopUp> popups = List.of(createAreaPopup);
+	private float[] newAreaColor;
+	private int selectedIndex = -1;
 
 	private AreaPanel() {
 		super(new Builder(Common.id("area_panel"))

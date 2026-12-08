@@ -6,8 +6,8 @@ import de.luckymcdev.foundryengine.editor.client.panel.Panel;
 import de.luckymcdev.foundryengine.editor.client.popup.PopUp;
 import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 

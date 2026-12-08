@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.server.command.ModIdArgument;
 
 import java.util.List;
+
 /**
  * Registers commands for exporting item icons from the editor.
  */

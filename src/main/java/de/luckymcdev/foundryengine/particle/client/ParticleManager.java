@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.particle.client;
 
-import de.luckymcdev.foundryengine.builder.common.particle.ParticleBuilder;
 import de.luckymcdev.foundryengine.Common;
+import de.luckymcdev.foundryengine.builder.common.particle.ParticleBuilder;
 import de.luckymcdev.foundryengine.event.client.registry.RegistryEventClient;
 import de.luckymcdev.foundryengine.manager.common.EngineManager;
 import net.minecraft.client.Minecraft;

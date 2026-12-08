@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.editor.client.command;
 
-import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import de.luckymcdev.foundryengine.Client;
+import de.luckymcdev.foundryengine.command.common.EngineCommandTree;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;

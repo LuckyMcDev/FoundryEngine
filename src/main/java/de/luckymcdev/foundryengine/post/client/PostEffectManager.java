@@ -7,7 +7,6 @@ import de.luckymcdev.foundryengine.post.client.internal.PostEffectEntry;
 import de.luckymcdev.foundryengine.post.client.internal.PostEffectRegistry;
 import net.minecraft.client.renderer.UniformValue;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 
 import java.util.List;
@@ -35,13 +34,6 @@ public final class PostEffectManager implements EngineManager {
 	private LerpType screenEffectLerp = LerpType.LINEAR;
 	private boolean inScreenEffect;
 
-	public void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
-		event.addListener(Common.id("post_effects"), (s, bg, barrier, game) ->
-			CompletableFuture.<Void>supplyAsync(() -> null, bg)
-				.thenCompose(barrier::wait)
-				.thenAcceptAsync(v -> registry.invalidatePipelineCaches(), game));
-	}
-
 	public PostEffectManager() {
 		black = cutscene(Common.id("black"));
 		star = cutscene(Common.id("star"));
@@ -51,6 +43,13 @@ public final class PostEffectManager implements EngineManager {
 		grayscale = register(Common.id("grayscale"));
 		sepia = register(Common.id("sepia"));
 		depthVis = register(Common.id("depth_vis"));
+	}
+
+	public void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
+		event.addListener(Common.id("post_effects"), (s, bg, barrier, game) ->
+			CompletableFuture.<Void>supplyAsync(() -> null, bg)
+				.thenCompose(barrier::wait)
+				.thenAcceptAsync(v -> registry.invalidatePipelineCaches(), game));
 	}
 
 	public PostEffectHandle register(Identifier id) {

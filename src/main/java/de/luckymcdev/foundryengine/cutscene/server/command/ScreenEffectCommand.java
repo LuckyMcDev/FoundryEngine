@@ -31,12 +31,16 @@ import java.util.Collection;
  * Registers the server command for sending screen effects to players.
  */
 public class ScreenEffectCommand implements EngineCommand {
-	private final ServerScreenEffectManager screenEffectManager;
 	private static final String[] KNOWN_EFFECTS = {"none", "black", "circle", "star", "cinematic", "grayscale", "sepia", "depth_vis"};
 	private static final SuggestionProvider<CommandSourceStack> EFFECT_SUGGESTIONS = (context, builder) ->
 		SharedSuggestionProvider.suggest(Arrays.stream(KNOWN_EFFECTS), builder);
 	private static final SuggestionProvider<CommandSourceStack> EASING_SUGGESTIONS = (context, builder) ->
 		SharedSuggestionProvider.suggest(Arrays.stream(LerpType.values()).map(Enum::name), builder);
+	private final ServerScreenEffectManager screenEffectManager;
+
+	public ScreenEffectCommand(ServerScreenEffectManager screenEffectManager) {
+		this.screenEffectManager = screenEffectManager;
+	}
 
 	private static String getOptionalString(CommandContext<CommandSourceStack> ctx, String key, String fallback) {
 		try {
@@ -44,10 +48,6 @@ public class ScreenEffectCommand implements EngineCommand {
 		} catch (IllegalArgumentException ex) {
 			return fallback;
 		}
-	}
-
-	public ScreenEffectCommand(ServerScreenEffectManager screenEffectManager) {
-		this.screenEffectManager = screenEffectManager;
 	}
 
 	public void onRegisterCommands(RegisterCommandsEvent event) {

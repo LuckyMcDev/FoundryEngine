@@ -36,7 +36,9 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 
 public class EngineTextureSkybox implements CustomSkyboxRenderer {
 
-	/** Order: north, south, east, west, up, down. */
+	/**
+	 * Order: north, south, east, west, up, down.
+	 */
 	public static final int FACE_COUNT = 6;
 
 	private static GpuBuffer cubeBuffer;
@@ -61,7 +63,7 @@ public class EngineTextureSkybox implements CustomSkyboxRenderer {
 	 * Order: north, south, east, west, up, down.
 	 */
 	public static Identifier[] defaultFaces() {
-		return new Identifier[] {
+		return new Identifier[]{
 			Common.id("textures/skybox/north.png"),
 			Common.id("textures/skybox/south.png"),
 			Common.id("textures/skybox/east.png"),

@@ -51,7 +51,9 @@ public final class FieldDescriptor {
 
 	public void writeValue(Object panel, Object value) {
 		try {
-			if (!field.canAccess(panel)) field.setAccessible(true);
+			if (!field.canAccess(panel)) {
+				field.setAccessible(true);
+			}
 			field.set(panel, value);
 		} catch (IllegalAccessException e) {
 			throw new IllegalStateException("Cannot write " + field, e);

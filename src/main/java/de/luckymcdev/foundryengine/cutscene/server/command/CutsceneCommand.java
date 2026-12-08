@@ -38,15 +38,15 @@ import java.util.List;
  * Registers the server commands for creating and controlling cutscenes.
  */
 public class CutsceneCommand implements EngineCommand {
-	private final CutsceneManager cutsceneManager;
-	private final CutsceneSessionManager sessionManager;
-	private final SavedDataManager savedDataManager;
-	private final SuggestionProvider<CommandSourceStack> cutsceneSuggestions;
 	private static final SuggestionProvider<CommandSourceStack> EASING_SUGGESTIONS = (context, builder) ->
 		SharedSuggestionProvider.suggest(
 			Arrays.stream(LerpType.values()).map(Enum::name),
 			builder
 		);
+	private final CutsceneManager cutsceneManager;
+	private final CutsceneSessionManager sessionManager;
+	private final SavedDataManager savedDataManager;
+	private final SuggestionProvider<CommandSourceStack> cutsceneSuggestions;
 
 	public CutsceneCommand(CutsceneManager cutsceneManager, CutsceneSessionManager sessionManager,
 						   SavedDataManager savedDataManager) {
@@ -75,6 +75,22 @@ public class CutsceneCommand implements EngineCommand {
 			return StringArgumentType.getString(ctx, key);
 		} catch (IllegalArgumentException ex) {
 			return fallback;
+		}
+	}
+
+	private static @Nullable Integer getOptionalIntBoxed(CommandContext<CommandSourceStack> ctx, String key) {
+		try {
+			return ctx.getArgument(key, Integer.class);
+		} catch (IllegalArgumentException ex) {
+			return null;
+		}
+	}
+
+	private static @Nullable String getOptionalStringBoxed(CommandContext<CommandSourceStack> ctx, String key) {
+		try {
+			return StringArgumentType.getString(ctx, key);
+		} catch (IllegalArgumentException ex) {
+			return null;
 		}
 	}
 
@@ -222,22 +238,6 @@ public class CutsceneCommand implements EngineCommand {
 		PacketDistributor.sendToPlayer(player, new CutscenePacket(tag));
 		sessionManager.cancelCutscene(player);
 		return 1;
-	}
-
-	private static @Nullable Integer getOptionalIntBoxed(CommandContext<CommandSourceStack> ctx, String key) {
-		try {
-			return ctx.getArgument(key, Integer.class);
-		} catch (IllegalArgumentException ex) {
-			return null;
-		}
-	}
-
-	private static @Nullable String getOptionalStringBoxed(CommandContext<CommandSourceStack> ctx, String key) {
-		try {
-			return StringArgumentType.getString(ctx, key);
-		} catch (IllegalArgumentException ex) {
-			return null;
-		}
 	}
 
 	private int play(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

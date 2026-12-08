@@ -3,12 +3,12 @@ package de.luckymcdev.foundryengine.bundle;
 import com.mojang.logging.LogUtils;
 import de.luckymcdev.foundryengine.Common;
 import de.luckymcdev.foundryengine.EnginePaths;
-import de.luckymcdev.foundryengine.config.ModuleConfig;
-import de.luckymcdev.foundryengine.config.StartupConfig;
-import de.luckymcdev.foundryengine.data.common.gen.BundleDataGenerator;
 import de.luckymcdev.foundryengine.bundle.common.BundleManager;
 import de.luckymcdev.foundryengine.bundle.server.command.EvalCommand;
 import de.luckymcdev.foundryengine.bundle.server.command.ReloadCommand;
+import de.luckymcdev.foundryengine.config.ModuleConfig;
+import de.luckymcdev.foundryengine.config.StartupConfig;
+import de.luckymcdev.foundryengine.data.common.gen.BundleDataGenerator;
 import de.luckymcdev.foundryengine.event.common.BundleEvents;
 import de.luckymcdev.foundryengine.network.common.packet.BundleHashPacket;
 import de.luckymcdev.foundryengine.pack.server.DynamicPackRepository;
@@ -31,7 +31,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.slf4j.Logger;
 
 import java.io.IOException;
-import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -73,6 +72,12 @@ public final class BundleMod implements EngineModPart {
 		return MODULE.ENABLED.get();
 	}
 
+	public static boolean scriptWaiverPending() {
+		return BundleMod.isEnabled()
+			&& StartupConfig.DISABLE_CLASS_FILTER.get()
+			&& !SandboxWaiver.isAccepted();
+	}
+
 	@Override
 	public void onConstruct(FMLConstructModEvent event) {
 		extractGradleTemplates();
@@ -88,12 +93,6 @@ public final class BundleMod implements EngineModPart {
 		Common.getNetworkManager().register(BundleHashPacket.DEFINITION);
 		BundleEvents.Internal.postCommonSetup(event);
 		BundleDataGenerator.runAll();
-	}
-
-	public static boolean scriptWaiverPending() {
-		return BundleMod.isEnabled()
-			&& StartupConfig.DISABLE_CLASS_FILTER.get()
-			&& !SandboxWaiver.isAccepted();
 	}
 
 	private void extractGradleTemplates() {

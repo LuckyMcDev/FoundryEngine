@@ -1,7 +1,7 @@
 package de.luckymcdev.foundryengine.manager.common;
 
-import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
 import de.luckymcdev.foundryengine.savedata.common.SaveSection;
+import de.luckymcdev.foundryengine.savedata.common.SavedDataManager;
 import net.minecraft.nbt.CompoundTag;
 
 public interface Persistable {

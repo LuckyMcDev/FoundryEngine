@@ -47,7 +47,7 @@ public abstract class Area {
 
 		int color = tag.getInt("color").orElse(DEFAULT_COLOR.argb());
 		if ((color >>> 24) == LEGACY_RGB_ARRAY_ALPHA) {
-			area.setColor(new Color(color | 0xFF000000));
+			area.color = new Color(color | 0xFF000000);
 		}
 
 		ListTag modList = tag.getListOrEmpty("modules");

@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
  * Gamemaster subcommands: start, list, end {@code <player>}.
  * Player subcommands (no permission check): next, end, select {@code <index>}.
  */
+
 /**
  * Registers the server commands for controlling dialogue sessions and trees.
  */

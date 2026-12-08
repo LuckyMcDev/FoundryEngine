@@ -21,7 +21,9 @@ final class FieldScanner {
 		for (Class<?> c = panelType; c != null && c != Object.class; c = c.getSuperclass()) {
 			for (Field f : c.getDeclaredFields()) {
 				Annotation widget = findWidgetAnnotation(f);
-				if (widget == null) continue;
+				if (widget == null) {
+					continue;
+				}
 
 				validate(panelType, f, widget);
 				WidgetMeta meta = WidgetMeta.of(widget.annotationType());
@@ -55,7 +57,9 @@ final class FieldScanner {
 
 	private static Annotation findWidgetAnnotation(Field f) {
 		for (Annotation a : f.getAnnotations()) {
-			if (a.annotationType().isAnnotationPresent(Widget.class)) return a;
+			if (a.annotationType().isAnnotationPresent(Widget.class)) {
+				return a;
+			}
 		}
 		return null;
 	}

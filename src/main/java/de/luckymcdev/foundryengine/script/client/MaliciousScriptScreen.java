@@ -1,6 +1,5 @@
 package de.luckymcdev.foundryengine.script.client;
 
-import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.config.StartupConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -15,9 +14,9 @@ public class MaliciousScriptScreen extends Screen {
 		.withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
 	private static final Component MESSAGE = Component.literal("""
 		The developer of this modpack has disabled the script classloader restrictions.
-
+		
 		Scripts can now access arbitrary Java classes, which means they can read and write files, run programs and access the network on your computer.
-
+		
 		Only continue if you trust the source of this modpack.
 		
 		Both accepting and Declining will close the game and you will have to restart.

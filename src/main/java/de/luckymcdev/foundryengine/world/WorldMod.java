@@ -8,9 +8,9 @@ import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundSpawnE
 import de.luckymcdev.foundryengine.network.common.packet.world.ServerBoundTeleportPacket;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
-import de.luckymcdev.foundryengine.world.server.command.BlockToDisplayCommand;
 import de.luckymcdev.foundryengine.world.common.level.util.TransientChunkGenerator;
 import de.luckymcdev.foundryengine.world.common.level.util.VoidChunkGenerator;
+import de.luckymcdev.foundryengine.world.server.command.BlockToDisplayCommand;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;

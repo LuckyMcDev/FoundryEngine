@@ -1,7 +1,6 @@
 package de.luckymcdev.foundryengine.area.client;
 
 import de.luckymcdev.foundryengine.Common;
-import de.luckymcdev.foundryengine.Client;
 import de.luckymcdev.foundryengine.area.client.module.AreaRenderModule;
 import de.luckymcdev.foundryengine.area.common.AABBArea;
 import de.luckymcdev.foundryengine.area.common.Area;
@@ -16,6 +15,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import de.luckymcdev.foundryengine.Client;
 
 public class ClientAreaManager implements EngineManager {
 	private final double HANDLE_SIZE = 0.125;

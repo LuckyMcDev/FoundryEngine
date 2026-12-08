@@ -178,13 +178,13 @@ public final class ImGuiGizmoScreen {
 		// Unit cube (±0.5) — the model matrix supplies the real size/orientation.
 		float h = 0.5f;
 		float[][] corners = {
-			{-h,-h,-h},{ h,-h,-h},{ h, h,-h},{-h, h,-h},
-			{-h,-h, h},{ h,-h, h},{ h, h, h},{-h, h, h},
+			{-h, -h, -h}, {h, -h, -h}, {h, h, -h}, {-h, h, -h},
+			{-h, -h, h}, {h, -h, h}, {h, h, h}, {-h, h, h},
 		};
 		int[][] edges = {
-			{0,1},{1,2},{2,3},{3,0},
-			{4,5},{5,6},{6,7},{7,4},
-			{0,4},{1,5},{2,6},{3,7},
+			{0, 1}, {1, 2}, {2, 3}, {3, 0},
+			{4, 5}, {5, 6}, {6, 7}, {7, 4},
+			{0, 4}, {1, 5}, {2, 6}, {3, 7},
 		};
 
 		float[] sx = new float[8], sy = new float[8];
@@ -193,28 +193,37 @@ public final class ImGuiGizmoScreen {
 		for (int i = 0; i < 8; i++) {
 			p.set(corners[i][0], corners[i][1], corners[i][2], 1.0f);
 			mvp.transform(p);
-			if (p.w <= 0.0001f) { ok[i] = false; continue; }
+			if (p.w <= 0.0001f) {
+				ok[i] = false;
+				continue;
+			}
 			ok[i] = true;
 			sx[i] = wx + (p.x / p.w * 0.5f + 0.5f) * ww;
 			sy[i] = wy + (0.5f - p.y / p.w * 0.5f) * wh;
 		}
 		for (int[] e : edges) {
-			if (!ok[e[0]] || !ok[e[1]]) continue;
+			if (!ok[e[0]] || !ok[e[1]]) {
+				continue;
+			}
 			dl.addLine(sx[e[0]], sy[e[0]], sx[e[1]], sy[e[1]], modelWireframeColor, 1.5f);
 		}
 
 		// Local axes at the model origin (X=red, Y=green, Z=blue).
-		drawLocalAxis(dl, mvp, wx, wy, ww, wh,  1.0f, 0.0f, 0.0f, 0xFF3030FF);
-		drawLocalAxis(dl, mvp, wx, wy, ww, wh,  0.0f, 1.0f, 0.0f, 0xFF30FF30);
-		drawLocalAxis(dl, mvp, wx, wy, ww, wh,  0.0f, 0.0f, 1.0f, 0xFFFF3030);
+		drawLocalAxis(dl, mvp, wx, wy, ww, wh, 1.0f, 0.0f, 0.0f, 0xFF3030FF);
+		drawLocalAxis(dl, mvp, wx, wy, ww, wh, 0.0f, 1.0f, 0.0f, 0xFF30FF30);
+		drawLocalAxis(dl, mvp, wx, wy, ww, wh, 0.0f, 0.0f, 1.0f, 0xFFFF3030);
 	}
 
 	private void drawLocalAxis(ImDrawList dl, Matrix4f mvp,
 							   float wx, float wy, float ww, float wh,
 							   float x, float y, float z, int color) {
-		Vector4f a = new Vector4f(0.0f, 0.0f, 0.0f, 1.0f); mvp.transform(a);
-		Vector4f b = new Vector4f(x,  y,  z, 1.0f); mvp.transform(b);
-		if (a.w <= 0.0001f || b.w <= 0.0001f) return;
+		Vector4f a = new Vector4f(0.0f, 0.0f, 0.0f, 1.0f);
+		mvp.transform(a);
+		Vector4f b = new Vector4f(x, y, z, 1.0f);
+		mvp.transform(b);
+		if (a.w <= 0.0001f || b.w <= 0.0001f) {
+			return;
+		}
 		float ax = wx + (a.x / a.w * 0.5f + 0.5f) * ww;
 		float ay = wy + (0.5f - a.y / a.w * 0.5f) * wh;
 		float bx = wx + (b.x / b.w * 0.5f + 0.5f) * ww;

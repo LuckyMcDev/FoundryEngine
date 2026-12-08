@@ -313,49 +313,49 @@ public class CodeEditor extends Panel {
 		g.scrollableRegion("##findBar", ImGui.getContentRegionAvailX(), barHeight,
 			false, ImGuiWindowFlags.None, () -> {
 
-			float inputWidth = 220.0f;
+				float inputWidth = 220.0f;
 
-			ImGui.text("Find:");
-			ImGui.sameLine();
-			ImGui.setNextItemWidth(inputWidth);
-			ImGui.inputText("##find", findText, ImGuiInputTextFlags.None);
-
-			ImGui.sameLine();
-			if (ImGui.smallButton("Prev.")) {
-				findPrev();
-			}
-			ImGui.sameLine();
-			if (ImGui.smallButton("Next")) {
-				findNext();
-			}
-
-			ImGui.sameLine();
-			ImGui.checkbox("Match case", matchCase);
-			ImGui.sameLine();
-			ImGui.checkbox("Whole word", wholeWord);
-
-			ImGui.sameLine();
-			if (ImGui.smallButton("X")) {
-				showFind = false;
-				showReplace = false;
-			}
-
-			if (showReplace) {
-				ImGui.text("Replace:");
+				ImGui.text("Find:");
 				ImGui.sameLine();
 				ImGui.setNextItemWidth(inputWidth);
-				ImGui.inputText("##replace", replaceText, ImGuiInputTextFlags.None);
+				ImGui.inputText("##find", findText, ImGuiInputTextFlags.None);
 
 				ImGui.sameLine();
-				if (ImGui.smallButton("Replace")) {
-					replaceNext();
+				if (ImGui.smallButton("Prev.")) {
+					findPrev();
 				}
 				ImGui.sameLine();
-				if (ImGui.smallButton("Replace All")) {
-					replaceAll();
+				if (ImGui.smallButton("Next")) {
+					findNext();
 				}
-			}
-		});
+
+				ImGui.sameLine();
+				ImGui.checkbox("Match case", matchCase);
+				ImGui.sameLine();
+				ImGui.checkbox("Whole word", wholeWord);
+
+				ImGui.sameLine();
+				if (ImGui.smallButton("X")) {
+					showFind = false;
+					showReplace = false;
+				}
+
+				if (showReplace) {
+					ImGui.text("Replace:");
+					ImGui.sameLine();
+					ImGui.setNextItemWidth(inputWidth);
+					ImGui.inputText("##replace", replaceText, ImGuiInputTextFlags.None);
+
+					ImGui.sameLine();
+					if (ImGui.smallButton("Replace")) {
+						replaceNext();
+					}
+					ImGui.sameLine();
+					if (ImGui.smallButton("Replace All")) {
+						replaceAll();
+					}
+				}
+			});
 	}
 
 	private void toggleFind(boolean withReplace) {

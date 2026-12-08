@@ -46,10 +46,6 @@ public class DialogueEditorPanel extends Panel {
 	private final ImString newNodeText = new ImString(4096);
 	private final ImString newOptionText = new ImString(256);
 	private final ImString newOptionTarget = new ImString(64);
-	private int selectedTree = -1;
-	private int selectedNode = -1;
-	private int lastEditedNode = -1;
-	private int lastEditedTree = -1;
 	private final PopUp newTreePopup = new PopUp(
 		Common.id("dialogue_new_tree"), "New Dialogue Tree", true,
 		ImGuiPopupFlags.None, ImGuiWindowFlags.AlwaysAutoResize
@@ -87,6 +83,10 @@ public class DialogueEditorPanel extends Panel {
 		}
 	};
 	private final List<PopUp> popups = List.of(newTreePopup, newNodePopup, newOptionPopup, resetStylePopup);
+	private int selectedTree = -1;
+	private int selectedNode = -1;
+	private int lastEditedNode = -1;
+	private int lastEditedTree = -1;
 	private DialogueTree pendingNodeTree;
 	private DialogueTree pendingResetTree;
 	private DialogueNode pendingOptionNode;

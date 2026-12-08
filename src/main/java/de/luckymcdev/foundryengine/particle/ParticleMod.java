@@ -1,8 +1,8 @@
 package de.luckymcdev.foundryengine.particle;
 
 import de.luckymcdev.foundryengine.Client;
-import de.luckymcdev.foundryengine.particle.client.ParticleManager;
 import de.luckymcdev.foundryengine.config.ModuleConfig;
+import de.luckymcdev.foundryengine.particle.client.ParticleManager;
 import de.luckymcdev.foundryengine.util.common.EngineModPart;
 import de.luckymcdev.foundryengine.util.common.EngineModule;
 import net.neoforged.bus.api.IEventBus;
