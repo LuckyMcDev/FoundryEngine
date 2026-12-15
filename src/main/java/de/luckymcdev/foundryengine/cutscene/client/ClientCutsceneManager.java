@@ -143,11 +143,11 @@ public class ClientCutsceneManager implements EngineManager {
 	}
 
 	//? if >=26.2 {
-	/*
-	public void onRenderAfterLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterLevel event) {
+	
+	/*public void onRenderAfterLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterLevel event) {
 		renderTick();
-	}*/
-	//?} else {
+	}
+	*///?} else {
 	public void onRenderAfterLevel(net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterLevel event) {
 		renderTick();
 	}

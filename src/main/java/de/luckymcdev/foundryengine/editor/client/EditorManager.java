@@ -169,11 +169,11 @@ public class EditorManager implements EngineManager {
 	}
 
 	//? if >=26.2 {
-	/*
-	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+	
+	/*public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		Client.getEditorController().renderFeatures();
-	}*/
-	//?} else {
+	}
+	*///?} else {
 	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		Client.getEditorController().renderFeatures();
 	}

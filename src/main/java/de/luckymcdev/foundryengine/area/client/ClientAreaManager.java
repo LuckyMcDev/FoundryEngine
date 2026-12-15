@@ -101,14 +101,14 @@ public class ClientAreaManager implements EngineManager {
 	//?}
 
 	//? if >=26.2 {
-	/*
-	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+	
+	/*public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		var submitNodes = Client.getSubmitNodeStorage();
 		if (submitNodes != null) {
 			renderAreaModules(event, submitNodes);
 		}
-	}*/
-	//?} else {
+	}
+	*///?} else {
 	public void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 		renderAreaModules(event);
 	}
