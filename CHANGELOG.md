@@ -1,7 +1,7 @@
-## 0.2.6
+## 0.2.7
 
 ---
 
-- Fix functionality of the sandbox waiver screen config.
+- Update versions and mod metadata
 
 ---

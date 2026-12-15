@@ -1,0 +1,35 @@
+---
+sidebar_position: 2
+title: PlayerEvents
+description: Reference for player lifecycle and interaction events.
+---
+
+# PlayerEvents
+
+**Applies to:** common/server bundle scripts. Callbacks receive NeoForge server event objects.
+
+## Events
+
+| Registration | Payload and timing |
+| --- | --- |
+| `loggedIn` / `loggedOut` | `PlayerLoggedInEvent` and `PlayerLoggedOutEvent`. |
+| `respawned` | `PlayerRespawnEvent`. |
+| `tick` | `PlayerTickEvent.Post`, once per player after that player's tick. |
+| `chat` | `ServerChatEvent` when a server player sends chat. |
+| `advancement` | `AdvancementEarnEvent`. |
+| `chestOpened` / `chestClosed` | `PlayerContainerEvent.Open` and `.Close`. |
+
+## Example
+
+```groovy
+PlayerEvents.loggedIn { event ->
+    println "Player joined: ${event.entity.name}"
+}
+```
+
+The callback receives the original event, including its native cancellation behavior where supported. The facade does not add `postLoggedIn`, `postLoggedOut`, or `postTick` callbacks. Listener callbacks are cleared during bundle reload.
+
+## Related
+
+- [Entrypoint lifecycle](../entrypoint-lifecycle)
+- [PlayerEvents Javadoc](pathname:///javadoc/de/luckymcdev/foundryengine/event/common/PlayerEvents.html)

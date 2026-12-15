@@ -1,0 +1,76 @@
+---
+sidebar_position: 2
+---
+
+# Your first bundle
+
+This lesson gets a working bundle into the game. By the end you will have copied a bundle, edited its identity, run the game, and loaded it.
+
+You need FoundryEngine installed in a Minecraft 26.1.2 or 26.2 profile. A Java IDE is optional; bundles run as files from the game's bundle directory.
+
+## What a bundle is
+
+A bundle is a folder of Groovy scripts, textures, and data. The game reads it at runtime, so you change content without compiling Java. This tutorial uses a copy of the Minimal Bundle found in the FoundryEngine repository.
+
+## Copy the Minimal Bundle
+Copy `ExampleBundles/minimal` from the FoundryEngine repository. Place the copied folder in `<game directory>/FoundryEngine/bundles/`.
+
+## Set the identity of the bundle
+
+A bundle knows who it is through one file.
+
+Open `minimal.bundles.toml`, change the `bundleId` and metadata, and keep the filename ending in `.bundles.toml`:
+
+```toml
+[[bundles]]
+bundleId = "mybundle"
+version = "1.0.0"
+displayName = "My Bundle"
+displayURL = "https://example.com/my-bundle"
+authors = "Your Name"
+description = "What this bundle does."
+dependencies = [
+    "mod:neoforge@[26.1.2,26.3)"
+]
+```
+
+## Add an entrypoint
+
+A bundle needs at least one entrypoint. Create a Groovy class that implements `BundleEntrypoint` under `scripts`.
+
+`scripts/common/mybundle/MyBundle.groovy` is a good place to start:
+
+```groovy
+package common.mybundle
+
+import de.luckymcdev.foundryengine.script.common.BundleEntrypoint
+
+class MyBundle implements BundleEntrypoint {
+
+    @Override
+    void onLoad() {
+        println "My bundle loaded!"
+    }
+
+    @Override
+    void onUnload() {
+        println "My bundle unloaded!"
+    }
+}
+```
+
+`onLoad` runs when the bundle loads. `onUnload` runs when it reloads or is removed.
+
+## Run the game
+
+Run the game from your launcher. The engine scans the copied bundle at startup.
+
+## Check the outcome
+
+You should now see the message "My bundle loaded!" in the console.
+
+Next, give the bundle content. Continue to [Your first item](your-first-item).
+
+## Troubleshooting
+
+- **The first sync is slow.** NeoForge is large. Let it finish once; later syncs are faster.

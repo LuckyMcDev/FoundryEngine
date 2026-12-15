@@ -1,0 +1,44 @@
+---
+sidebar_position: 5
+title: Network and persistence
+description: How server state stays in sync with clients and survives restarts.
+---
+
+# Network and persistence
+
+Managers store server state and send selected data to clients. `SavedDataManager` persists engine sections; networking carries updates for features that expose synchronization.
+
+## Server is the source of truth
+
+In multiplayer, the server owns the real state. Areas, waypoints, stages, sessions, and dialogues all live in server-side managers. The client renders views of that state and sends requests, not decisions. That is why these managers are reached from `Common` but mostly used from server scripts.
+
+## Persistence: save sections
+
+State that must survive restarts is written to the save data. Managers own a section of it:
+
+| Manager | Section |
+| --- | --- |
+| `AreaManager` | `areas` |
+| `WaypointManager` | `waypoints` |
+| `SavedDataManager` | all sections |
+
+When a manager saves, it hands its section to `SavedDataManager`, which writes the file. On load, the reverse happens. A waypoint you place with a script is still there next session because the manager serialized it.
+
+## Game sessions have their own data
+
+Sessions keep persistent data in `GameData`, keyed by the session id and saved per world. Reading and writing typed values happens through the session's data object, and `save()` writes it to disk.
+
+## Network sync
+
+The engine uses feature-specific packets and events. For example:
+
+- Area membership is computed on the server and delivered through area events.
+- Waypoint and other manager state is synchronized through the engine's saved-data mechanism.
+- Client requests and server updates use engine-owned packet types.
+
+Bundle reload re-runs scripts and callbacks; it does not promise that registry content can be changed safely on a live server. The reload command warns that command and registry state may remain inconsistent until restart.
+
+## Related
+
+- Saving state from scripts: [WaypointManager](../guides/managers).
+- Sessions: [Build a game session](../guides/world/game-session).
