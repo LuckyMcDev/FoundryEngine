@@ -1,0 +1,47 @@
+---
+sidebar_position: 4
+title: SoundBuilder
+description: Reference for the SoundBuilder fluent API.
+---
+
+# SoundBuilder
+
+**Applies to:** common bundle scripts. `SoundBuilder` creates a sound event. Register it through `BundleEvents.registry { it.sounds(...) }`; the engine gates sound registration by compatibility mode.
+
+## Creation
+
+| Method | Returns |
+| --- | --- |
+| `static create(Identifier id)` | builder |
+
+## Configuration
+
+| Method | Notes |
+| --- | --- |
+| `.subtitle(String)` | Translation key for the sound subtitle. Default: no subtitle. |
+| `.range(float)` | Fixed audible range in blocks. Default: variable range. |
+| `.replace(boolean)` | Whether to replace the existing sound definition. Default: `false`. |
+| `.addSound(Identifier)` | Point at a sound file under `assets/<ns>/sounds/`; defaults volume, pitch, weight, streaming, attenuation, and preload options. |
+| `.addSound(Identifier, float volume, float pitch, int weight, boolean stream, int attenuationDistance, boolean preload)` | Add a file with the specified sound options. |
+| `.generateData(boolean)` | Whether to generate the sound definition. Default: `true`. |
+
+## Example
+
+```groovy
+def chime = SoundBuilder.create(id("magic_chime"))
+        .subtitle("subtitles.mybundle.magic_chime")
+        .addSound(id("magic_chime"))
+        .range(16.0f)
+```
+
+Add the subtitle translation yourself in `assets/mybundle/lang/en_us.json`:
+
+```json
+{
+  "subtitles.mybundle.magic_chime": "Magic chime"
+}
+```
+
+## Related
+
+- Registering: [Add a sound](../registration/add-sound).
